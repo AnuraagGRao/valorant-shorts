@@ -30,12 +30,19 @@ def normalize_word(w: str) -> str:
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
 
-def is_profane_token(raw_txt: str, blocklist: set[str]) -> bool:
-    norm = normalize_word(raw_txt)
-    if norm in blocklist:
+def is_profane_token(raw_txt: str, blocklist: set[str], hi_subs: tuple[str, ...] = ()) -> bool:
+    stripped = raw_txt.strip()
+    norm = normalize_word(stripped)
+    if norm and norm in blocklist:
+        return True
+    # Check Devanagari/non-ASCII exact matches & Hindi stem substrings
+    low = stripped.lower().strip("।,!?.\"'()-")
+    if low in blocklist:
+        return True
+    if hi_subs and any(sub in low for sub in hi_subs):
         return True
     # Whisper (especially 'small') sometimes emits pre-masked profanity like "f**k!" or "s**t"
-    core = re.sub(r"^[^a-z0-9*]+|[^a-z0-9*]+$", "", raw_txt.lower())
+    core = re.sub(r"^[^a-z0-9*]+|[^a-z0-9*]+$", "", stripped.lower())
     if "*" in core and re.search(r"[a-z0-9]", core):
         pattern = re.escape(core).replace(r"\*", "[a-z0-9]+")
         if any(re.fullmatch(pattern, bw) for bw in blocklist):
@@ -43,6 +50,22 @@ def is_profane_token(raw_txt: str, blocklist: set[str]) -> bool:
         if re.fullmatch(r"[a-z]+\*+[a-z]+", core):
             return True
     return False
+
+
+def merge_censor_windows(windows: list[dict], gap_sec: float = 0.15) -> list[dict]:
+    if not windows:
+        return []
+    ordered = sorted(windows, key=lambda c: (c["start"], c["end"]))
+    merged = [dict(ordered[0])]
+    for cur in ordered[1:]:
+        prev = merged[-1]
+        if cur["start"] <= prev["end"] + gap_sec:
+            prev["end"] = max(prev["end"], cur["end"])
+            if cur["word"] not in prev["word"]:
+                prev["word"] = f"{prev['word']} + {cur['word']}"
+        else:
+            merged.append(dict(cur))
+    return merged
 
 
 def mask_word(w: str) -> str:
@@ -150,6 +173,8 @@ def main():
     parser.add_argument("--model", type=str, default=None, help="Whisper model size (tiny/base/small/medium)")
     parser.add_argument("--device", type=str, default="cpu", help="cpu (default, safe) or cuda")
     parser.add_argument("--language", type=str, default=None, help="Optional language code (e.g. en, hi)")
+    parser.add_argument("--hinglish", action="store_true", help="Run dual EN+HI pass with vad_filter=False for Hinglish streams")
+    parser.add_argument("--no-vad", action="store_true", help="Disable Silero VAD so loud gunshots never hide swears")
     parser.add_argument("--out-dir", type=str, default=None, help="Output directory for JSON/WAV artifacts")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--skip-render-audio", action="store_true")
@@ -174,93 +199,110 @@ def main():
             extract_track_wav(media, args.track, full_wav, sr=48000, channels=2)
 
     model_name = args.model or cfg.get("default_whisper_model", "base")
-    print(f"[Whisper] Loading '{model_name}' (word timestamps ON)...", flush=True)
+    use_vad = False if (args.hinglish or args.no_vad) else False  # Default OFF: Silero VAD eats swears under gunshots!
+    print(f"[Whisper] Loading '{model_name}' (word timestamps ON, vad={use_vad}, hinglish={args.hinglish})...", flush=True)
     # Feed float32 PCM directly to bypass PyAV 19's removed metadata_errors kwarg
     audio_16k = load_wav_mono_f32(whisper_wav, target_sr=16000)
     model = WhisperModel(model_name, device=args.device, compute_type="int8")
-    segments, info = model.transcribe(
-        audio_16k,
-        word_timestamps=True,
-        vad_filter=True,
-        language=args.language,
-    )
 
-    blocklist = set(normalize_word(w) for w in cfg.get("blocklist_words", []))
+    blocklist = {normalize_word(w) for w in cfg.get("blocklist_words", []) if normalize_word(w)}
+    blocklist |= {w.strip().lower() for w in cfg.get("blocklist_words", []) if w.strip()}
+    hi_subs = tuple(cfg.get("blocklist_substrings_hi", []))
     phrase_set = {
         tuple(normalize_word(tok) for tok in ph)
         for ph in cfg.get("blocklist_phrases", [])
         if len(ph) >= 2
     }
-    pad_before = float(cfg.get("pad_before_sec", 0.04))
-    pad_after = float(cfg.get("pad_after_sec", 0.06))
+    pad_before = float(cfg.get("pad_before_sec", 0.08))
+    pad_after = float(cfg.get("pad_after_sec", 0.12))
     pool = list(cfg["sfx_pool"])
     rng = random.Random(args.seed)
-    prev_sfx = None
 
-    raw_words = [w for seg in segments for w in (seg.words or [])]
-    captions = []
-    censors = []
-
-    i = 0
-    while i < len(raw_words):
-        # Check multi-word Hinglish/English phrases first (e.g. "mother chode", "sister chode")
-        matched_len = 0
-        for plen in (2,):
-            if i + plen <= len(raw_words):
-                tup = tuple(normalize_word(raw_words[i + j].word.strip()) for j in range(plen))
-                if tup in phrase_set:
-                    matched_len = plen
-                    break
-        if matched_len:
-            span = raw_words[i : i + matched_len]
-            sfx = pick_rotated_sfx(pool, prev_sfx, rng)
-            prev_sfx = sfx
-            censors.append({
-                "word": " ".join(w.word.strip() for w in span),
-                "start": round(max(0.0, float(span[0].start) - pad_before), 3),
-                "end": round(float(span[-1].end) + pad_after, 3),
-                "sfx": sfx,
-            })
-            for w in span:
-                raw_txt = w.word.strip()
-                captions.append({
-                    "word": mask_word(raw_txt),
-                    "start": round(float(w.start), 3),
-                    "end": round(float(w.end), 3),
-                    "censored": True,
+    def scan_pass(lang: str | None) -> tuple[list[dict], list[dict], str]:
+        segs, inf = model.transcribe(
+            audio_16k,
+            word_timestamps=True,
+            vad_filter=use_vad,
+            no_speech_threshold=0.65,
+            language=lang,
+        )
+        raw_words = [w for seg in segs for w in (seg.words or [])]
+        caps: list[dict] = []
+        wins: list[dict] = []
+        i = 0
+        while i < len(raw_words):
+            matched_len = 0
+            for plen in (2,):
+                if i + plen <= len(raw_words):
+                    tup = tuple(normalize_word(raw_words[i + j].word.strip()) for j in range(plen))
+                    if tup in phrase_set:
+                        matched_len = plen
+                        break
+            if matched_len:
+                span = raw_words[i : i + matched_len]
+                wins.append({
+                    "word": " ".join(w.word.strip() for w in span),
+                    "start": round(max(0.0, float(span[0].start) - pad_before), 3),
+                    "end": round(float(span[-1].end) + pad_after, 3),
                 })
-            i += matched_len
-            continue
-
-        w = raw_words[i]
-        raw_txt = w.word.strip()
-        is_bad = is_profane_token(raw_txt, blocklist)
-        if is_bad:
-            sfx = pick_rotated_sfx(pool, prev_sfx, rng)
-            prev_sfx = sfx
-            censors.append({
-                "word": raw_txt,
-                "start": round(max(0.0, float(w.start) - pad_before), 3),
-                "end": round(float(w.end) + pad_after, 3),
-                "sfx": sfx,
+                for w in span:
+                    caps.append({
+                        "word": mask_word(w.word.strip()),
+                        "start": round(float(w.start), 3),
+                        "end": round(float(w.end), 3),
+                        "censored": True,
+                    })
+                i += matched_len
+                continue
+            w = raw_words[i]
+            raw_txt = w.word.strip()
+            is_bad = is_profane_token(raw_txt, blocklist, hi_subs)
+            if is_bad:
+                wins.append({
+                    "word": raw_txt,
+                    "start": round(max(0.0, float(w.start) - pad_before), 3),
+                    "end": round(float(w.end) + pad_after, 3),
+                })
+            caps.append({
+                "word": mask_word(raw_txt) if is_bad else raw_txt,
+                "start": round(float(w.start), 3),
+                "end": round(float(w.end), 3),
+                "censored": is_bad,
             })
-        captions.append({
-            "word": mask_word(raw_txt) if is_bad else raw_txt,
-            "start": round(float(w.start), 3),
-            "end": round(float(w.end), 3),
-            "censored": is_bad,
-        })
-        i += 1
+            i += 1
+        return caps, wins, inf.language
+
+    if args.hinglish:
+        captions, wins_en, lang_out = scan_pass("en")
+        _, wins_hi, _ = scan_pass("hi")
+        raw_censors = merge_censor_windows(wins_en + wins_hi)
+        # Also mark EN caption words that fall inside a HI-detected censor window
+        for cap in captions:
+            mid = 0.5 * (cap["start"] + cap["end"])
+            if not cap["censored"] and any(c["start"] <= mid <= c["end"] for c in raw_censors):
+                cap["word"] = mask_word(cap["word"])
+                cap["censored"] = True
+        lang_label = f"en+hi ({lang_out})"
+    else:
+        captions, wins_one, lang_label = scan_pass(args.language)
+        raw_censors = merge_censor_windows(wins_one)
+
+    prev_sfx = None
+    censors = []
+    for c in raw_censors:
+        sfx = pick_rotated_sfx(pool, prev_sfx, rng)
+        prev_sfx = sfx
+        censors.append({**c, "sfx": sfx})
 
     (out_dir / "captions.json").write_text(json.dumps(captions, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "censors.json").write_text(json.dumps(censors, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[OK] Lang={info.language} | Words={len(captions)} | Censors={len(censors)} -> {out_dir}", flush=True)
+    print(f"[OK] Lang={lang_label} | Words={len(captions)} | Censors={len(censors)} -> {out_dir}", flush=True)
 
     if not args.skip_render_audio:
-        duck_db = float(cfg.get("mixed_audio_duck_db", -28)) if args.mixed else -90.0
+        duck_db = float(cfg.get("mixed_audio_duck_db", -45)) if args.mixed else -90.0
         out_wav = out_dir / "censored_track.wav"
         apply_censors_to_wav(full_wav, censors, out_wav, duck_db=duck_db)
-        print(f"[OK] Rendered censored WAV ({'duck' if args.mixed else 'hard mute'}) -> {out_wav}", flush=True)
+        print(f"[OK] Rendered censored WAV ({'duck ' + str(duck_db) + 'dB' if args.mixed else 'hard mute'}) -> {out_wav}", flush=True)
 
     whisper_wav.unlink(missing_ok=True)
     if not is_wav:

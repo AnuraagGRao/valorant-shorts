@@ -77,8 +77,8 @@ def main():
     print("[CENSOR] Running auto_censor_whisper.py --mixed on full recap audio...", flush=True)
     subprocess.run([
         sys.executable, str(PROJ / "scripts" / "auto_censor_whisper.py"),
-        str(raw_concat), "--track", "0", "--mixed",
-        "--model", "small", "--language", "en",
+        str(raw_concat), "--track", "0", "--mixed", "--hinglish",
+        "--model", "small",
         "--out-dir", str(censor_dir),
     ], check=True)
 

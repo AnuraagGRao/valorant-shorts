@@ -111,8 +111,8 @@ def main():
     censor_dir = CLIPS_DIR / f"ewv2_{args.tag}_censor"
     subprocess.run([
         sys.executable, str(PROJ / "scripts" / "auto_censor_whisper.py"),
-        str(out_mp4), "--track", "2",
-        "--model", args.model, "--language", args.language,
+        str(out_mp4), "--track", "2", "--hinglish",
+        "--model", args.model,
         "--out-dir", str(censor_dir),
     ], check=True)
 
