@@ -1,0 +1,38 @@
+# RadiCalzMad — Kei Mascot Thumbnail & Reaction System
+
+Canonical visual kit for **Valorant `16:9` videos only** (Re:Zero / DBZ What-If videos stay on their franchise thumbnails).
+
+## Locked Character Canon (Kei)
+- **Identity:** Young adult anime beauty, midnight navy-black layered hair with subtle cyan & warm amber-gold inner highlights, amber-gold irises, glowing amber-cyan **firefly hairpin** anchored on her **left side**.
+- **Facing:** 3/4 left (sits cleanly on right edge of `1280×720` thumbnail, looking toward gameplay + Glass HUD Reaction Pill).
+- **Appeal:** Bold PG-13 glamorous streetwear silhouette (YouTube-safe, zero ad throttling, zero explicit nudity).
+
+## 4 Canonical Vibes (`thumbnails/refs/` → `thumbnails/cutouts/` → `public/kei/`)
+| Vibe Key | Outfit & Energy | Accent | Used For |
+| :--- | :--- | :--- | :--- |
+| `hype_ace` | Off-shoulder black/slate techwear jacket + sweetheart crop top, collar-tug smirk | Cyan `#00E8FF` / Amber `#FFC43D` | Aces, high-HS pops, Hush/Chamber carry recaps |
+| `chill_zen` | Off-shoulder cream knit cardigan + fitted dark tank + matte neck headphones, soft half-smile | Golden `#FFC45C` / Jade `#76E0D0` | Vibe/flow reels, calm games, cross-era retrospectives |
+| `throwback_vault` | Retro 90s espresso/cream varsity bomber + gold-trimmed halter crop top, playful wink + peace sign | Coral-Amber `#FF984A` / Gold `#FFDE7D` | 2023/2026 Throwback Vaults, Corrode |
+| `tilt_chaos` | Unzipped off-shoulder dark hoodie + rose-trimmed cropped sports tank + iced coffee, deadpan side-eye | Crimson `#FF4866` / Amber `#FFBE44` | Chaos clips, high-death/close-loss suspense recaps |
+
+## Live `16:9` Video Manifest (`15` Videos on `RadiCalzMad`)
+- `wh-oYIkJeC0` — `op_m03_hush_abyss_36k_16x9.mp4` (`hype_ace`, spoiler-free)
+- `esOczb_Ih8I` — `op_m01_chamber_haven_30k_16x9.mp4` (`hype_ace`, spoiler-free)
+- `cfpXPNWZIlo` — `op_m02_hush_lotus_26k_16x9.mp4` (`chill_zen`, spoiler-free)
+- `3BzZf60dU2w` — `op_m07_hush_bind_16k_16x9.mp4` (`chill_zen`, spoiler-free)
+- `H8hRgfB6BoI` — `op_m08_hush_summit_22k_16x9.mp4` (`hype_ace`, spoiler-free)
+- `e5D_TJr2Hgk` — `op_m09_hush_abyss_21k_16x9.mp4` (`tilt_chaos`, spoiler-free)
+- `UzZImxfk4Vc` — `op_m10_hush_corrode_25k_16x9.mp4` (`throwback_vault`, spoiler-free)
+- `ps4mhaaOCPs` — `op_m11_reyna_sunset_22k_16x9.mp4` (`tilt_chaos`, spoiler-free)
+- `UrklD55H3SU` — `beat_cross_era_vault_16x9.mp4` (`chill_zen`)
+- `2-NQ2-2HGgk` — `beat_23_throwback_aces_16x9.mp4` (`throwback_vault`)
+- `-R7J4GP5P8M` — `beat_26_vault_aces_16x9.mp4` (`throwback_vault`)
+- `0hPtKxJDK8M` — `eggwick_3_aces_youtube_16x9.mp4` (`hype_ace`)
+- `5-paI0YMEb8` — `beat_batch2_aces_clutches_16x9.mp4` (`hype_ace`)
+- `IRKvwM6auLo` — `beat_six_aces_each_kill_16x9.mp4` (`hype_ace`)
+- `jOPLj99dNOU` — `november_aces_and_chaos_16x9.mp4` (`tilt_chaos`)
+
+## Commands
+- Render all thumbnails: `python scripts/build_kei_thumbnails.py`
+- Render + upload all to YouTube: `python scripts/build_kei_thumbnails.py --upload`
+- Render/upload specific video ID(s): `python scripts/build_kei_thumbnails.py wh-oYIkJeC0 --upload`

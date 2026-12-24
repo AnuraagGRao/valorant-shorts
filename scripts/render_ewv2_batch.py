@@ -1,0 +1,141 @@
+r"""
+Shared-Bundle Batch Builder for Eggwick v2 9:16 Shorts (Kei OS // RadiCalzMad)
+Prepares props + isolated censored Mic/Game audio mixes for multiple Outplayed clips,
+builds ONE shared Remotion bundle on Y:\valorant-work\bundle_ewv2, renders all Shorts,
+and captures compact 540px QA stills.
+"""
+
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+PROJ = Path(r"z:\Coding\Weekend Stuff\valorant-shorts")
+CLIPS_DIR = Path(r"Y:\valorant-work\clips")
+BUNDLE_DIR = Path(r"Y:\valorant-work\bundle_ewv2")
+OUT_DIR = Path(r"z:\Coding\Weekend Stuff\output\shorts")
+VERIFY_DIR = Path(r"Y:\valorant-work\scan\ewv2_verify")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+VERIFY_DIR.mkdir(parents=True, exist_ok=True)
+
+BATCH_M03 = [
+    ("M03", 0,  "m03_c00", "3K IN 4s... THEN THIS HAPPENED", "music/Full_Throttle_Logic.mp3"),
+    ("M03", 1,  "m03_c01", "HUSH 3K ON ABYSS",               "music/Asfalto_Queima.mp3"),
+    ("M03", 7,  "m03_c07", "CLEAN 3K HOLD ON ABYSS",         "music/Velocity_Spike.mp3"),
+    ("M03", 9,  "m03_c09", "FAST 3K SWEEP ON ABYSS",         "music/Asfalto_Quente.mp3"),
+    ("M03", 24, "m03_c24", "3K TO CLOSE OUT 36 KILLS",       "music/Before_the_Match.mp3"),
+]
+
+BATCH_2 = [
+    ("M10", 13, "m10_c13", "HUSH 4K ON CORRODE",             "music/Velocity_Spike.mp3"),
+    ("M01", 21, "m01_c21", "CHAMBER 3K... THEN KARMA",       "music/Full_Throttle_Logic.mp3"),
+    ("M10", 6,  "m10_c06", "3K HOLD... ALMOST GOT AWAY",     "music/Asfalto_Queima.mp3"),
+    ("M02", 4,  "m02_c04", "HUSH 3K ON LOTUS",               "music/Asfalto_Quente.mp3"),
+    ("M09", 7,  "m09_c07", "FAST 3K ON ABYSS",               "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M11", 22, "m11_c22", "REYNA 3K ON SUNSET",             "music/Before_the_Match.mp3"),
+]
+
+
+BATCH_3 = [
+    ("M01", 13, "m01_c13", "CHAMBER 3K ON HAVEN",          "music/Velocity_Spike.mp3"),
+    ("M02", 2,  "m02_c02", "HUSH 3K ON LOTUS",             "music/Asfalto_Queima.mp3"),
+    ("M02", 13, "m02_c13", "HUSH 3K HOLD ON LOTUS",        "music/Full_Throttle_Logic.mp3"),
+    ("M09", 17, "m09_c17", "HUSH 3K ON ABYSS",             "music/Asfalto_Quente.mp3"),
+    ("M07", 1,  "m07_c01", "HUSH 3K AT 10 HP ON BIND",     "music/Before_the_Match.mp3"),
+    ("M01", 6,  "m01_c06", "CHAMBER 3K... THEN DEATH",     "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M08", 3,  "m08_c03", "0.2s DOUBLE TO WIN ROUND",     "music/Velocity_Spike.mp3"),
+    ("M02", 24, "m02_c24", "0.4s DOUBLE ON LOTUS",         "music/Full_Throttle_Logic.mp3"),
+]
+
+
+BATCH_4 = [
+    ("M00", 23, "b4_m00_c23", "HUSH 4K ON SUMMIT",             "music/Velocity_Spike.mp3"),
+    ("M04", 0,  "b4_m04_c00", "HUSH 4K ON CORRODE",            "music/Asfalto_Queima.mp3"),
+    ("M05", 4,  "b4_m05_c04", "4K SWEEP ON SUMMIT",            "music/Full_Throttle_Logic.mp3"),
+    ("M03", 18, "b4_m03_c18", "39-KILL BIND: HUSH 4K",         "music/Asfalto_Quente.mp3"),
+    ("M03", 9,  "b4_m03_c09", "4K ON BIND... THEN KARMA",      "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M03", 16, "b4_m03_c16", "3K IN 4.0s ON BIND",            "music/Velocity_Spike.mp3"),
+    ("M07", 14, "b4_m07_c14", "3K IN 4.9s... THEN DEATH",      "music/Before_the_Match.mp3"),
+    ("M01", 23, "b4_m01_c23", "0.1s INSTANT DOUBLE ON BIND",   "music/Full_Throttle_Logic.mp3"),
+]
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--batch", choices=["1", "2", "3", "4"], default="1")
+    args = parser.parse_args()
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4}
+    jobs = batches[args.batch]
+
+    t_all = time.time()
+    # 1. Prep all trimmed clips + Whisper censored Mic + mixed WAV + props JSON
+    prepared = []
+    for match, idx, tag, badge, bgm in jobs:
+        props_p = CLIPS_DIR / f"ewv2_{tag}_props.json"
+        if tag == "m03_c00" and props_p.exists() and (CLIPS_DIR / f"ewv2_{tag}.mp4").exists() and (CLIPS_DIR / f"ewv2_{tag}_mix.wav").exists():
+            print(f"[REUSE_PROPS] {tag} (only re-rendering with 196px Killfeed PIP)", flush=True)
+        else:
+            print(f"\n[PREP] {match} clip[{idx}] -> {tag}", flush=True)
+            res = subprocess.run([
+                sys.executable, str(PROJ / "scripts" / "build_eggwick_v2_short.py"),
+                "--match", match, "--clip-idx", str(idx), "--tag", tag,
+                "--badge", badge, "--bgm", bgm, "--model", "small", "--language", "en",
+            ], cwd=str(PROJ))
+            if res.returncode != 0:
+                print(f"[PREP_ERR] {tag}", flush=True)
+                continue
+        prepared.append((tag, props_p))
+
+    if not prepared:
+        print("NO_PREPARED_CLIPS", flush=True)
+        return
+
+    # 2. Build ONE shared bundle on Y: (includes all ewv2_*.mp4 and ewv2_*_mix.wav)
+    if BUNDLE_DIR.exists():
+        shutil.rmtree(BUNDLE_DIR, ignore_errors=True)
+    t_b = time.time()
+    print("\n[BUNDLE_START] Building shared Eggwick v2 bundle on Y:...", flush=True)
+    b = subprocess.run(
+        ["npx.cmd", "remotion", "bundle", "src/index.ts", "--out-dir", str(BUNDLE_DIR)],
+        cwd=str(PROJ), capture_output=True, text=True,
+    )
+    if b.returncode != 0:
+        print(f"[BUNDLE_ERR] {b.stderr[-800:]}", flush=True)
+        return
+    print(f"[BUNDLE_OK] Ready in {time.time()-t_b:.1f}s", flush=True)
+
+    # 3. Render every Short from the shared bundle
+    ok = 0
+    for tag, props_p in prepared:
+        props = json.loads(props_p.read_text(encoding="utf-8"))
+        dur = float(props["durationSec"])
+        out_p = OUT_DIR / f"ewv2_{tag}_9x16.mp4"
+        t0 = time.time()
+        print(f"[RENDER_START] {tag} ({dur:.2f}s) -> {out_p.name}", flush=True)
+        r = subprocess.run([
+            "npx.cmd", "remotion", "render", str(BUNDLE_DIR), "EggwickV2Short9x16", str(out_p),
+            f"--props={props_p}", "--overwrite", "--concurrency=3", "--timeout=120000",
+        ], cwd=str(PROJ), capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"[RENDER_ERR] {tag}: {r.stderr[-600:]}", flush=True)
+            continue
+        mb = out_p.stat().st_size / (1024 * 1024)
+        print(f"[RENDER_OK] {out_p.name} | {mb:.1f} MB | {time.time()-t0:.1f}s", flush=True)
+        ok += 1
+        # Grab 3 compact 540px verification stills (hook, mid/multikill, tail)
+        for i, sec in enumerate([dur * 0.25, dur * 0.55, max(0.5, dur - 1.1)]):
+            img_p = VERIFY_DIR / f"{tag}_v2_{i}.jpg"
+            subprocess.run([
+                "ffmpeg", "-y", "-ss", f"{sec:.2f}", "-i", str(out_p),
+                "-frames:v", "1", "-vf", "scale=540:-1", "-q:v", "4", str(img_p)
+            ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    shutil.rmtree(BUNDLE_DIR, ignore_errors=True)
+    print(f"\nDONE_EWV2_BATCH {ok}/{len(prepared)} in {time.time()-t_all:.1f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

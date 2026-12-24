@@ -1,0 +1,167 @@
+import argparse
+import json
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+PROJ = Path(r"z:\Coding\Weekend Stuff\valorant-shorts")
+CLIPS_DIR = Path(r"Y:\valorant-work\clips")
+BUNDLE_DIR = Path(r"Y:\valorant-work\bundle_op")
+OUT_DIR = Path(r"z:\Coding\Weekend Stuff\output\shorts")
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+VERIFY_DIR = Path(r"Y:\valorant-work\scan\op_verify")
+VERIFY_DIR.mkdir(parents=True, exist_ok=True)
+
+MATCH_OVERRIDES = {
+    "M01": {
+        "hookTitle": "30 KILLS ON HAVEN — WIN OR LOSE?",
+        "bgmFile": "music/Full_Throttle_Logic.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m01_chamber_haven_30k_16x9.mp4",
+    },
+    "M02": {
+        "hookTitle": "26 KILLS ON LOTUS — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Queima.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m02_hush_lotus_26k_16x9.mp4",
+    },
+    "M03": {
+        "hookTitle": "36 KILLS — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Spike.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m03_hush_abyss_36k_16x9.mp4",
+    },
+    "M07": {
+        "hookTitle": "16 KILLS ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/The_Sudden_Trip_Downstairs.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m07_hush_bind_16k_16x9.mp4",
+    },
+    "M08": {
+        "hookTitle": "64% HS & 22 KILLS ON SUMMIT — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Quente.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m08_hush_summit_22k_16x9.mp4",
+    },
+    "M09": {
+        "hookTitle": "21 KILLS ON ABYSS — WIN OR LOSE?",
+        "bgmFile": "music/Before_the_Match.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m09_hush_abyss_21k_16x9.mp4",
+    },
+    "M10": {
+        "hookTitle": "25 KILLS, 10 DEATHS — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Spike.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m10_hush_corrode_25k_16x9.mp4",
+    },
+    "M11": {
+        "hookTitle": "64% HS, 22 KILLS — WIN OR LOSE?",
+        "bgmFile": "music/Before_the_Match.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m11_reyna_sunset_22k_16x9.mp4",
+    },
+    "M03_BIND39": {
+        "hookTitle": "39 KILLS ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Spike.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m03b_hush_bind_39k_16x9.mp4",
+        "keiVibe": "hype_ace",
+    },
+    "M24_CORRODE33": {
+        "hookTitle": "33 KILLS & 57 FRAGS — WIN OR LOSE?",
+        "bgmFile": "music/Full_Throttle_Logic.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m24_hush_corrode_33k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+    },
+}
+
+
+def ensure_bundle(rebuild: bool = False):
+    if rebuild and BUNDLE_DIR.exists():
+        shutil.rmtree(BUNDLE_DIR, ignore_errors=True)
+    if BUNDLE_DIR.exists() and (BUNDLE_DIR / "index.html").exists():
+        print(f"[BUNDLE_REUSE] Reusing {BUNDLE_DIR}", flush=True)
+        return True
+    t0 = time.time()
+    print("[BUNDLE_START] Creating Outplayed MatchRecap bundle on Y:...", flush=True)
+    b = subprocess.run(
+        ["npx.cmd", "remotion", "bundle", "src/index.ts", "--out-dir", str(BUNDLE_DIR)],
+        cwd=str(PROJ),
+        capture_output=True,
+        text=True,
+    )
+    if b.returncode != 0:
+        print(f"[BUNDLE_ERR] {b.stderr[-800:]}", flush=True)
+        return False
+    print(f"[BUNDLE_OK] Ready in {time.time()-t0:.1f}s", flush=True)
+    return True
+
+
+def render_match(tag: str):
+    manifest_p = CLIPS_DIR / f"op_{tag}.json"
+    if not manifest_p.exists():
+        print(f"[MISS] {manifest_p} not found", flush=True)
+        return False
+    props = json.loads(manifest_p.read_text(encoding="utf-8"))
+    ov = MATCH_OVERRIDES.get(tag, {})
+    props["hookTitle"] = ov.get("hookTitle", f"{props['stats']['kills']} KILLS — WIN OR LOSE?")
+    props["bgmFile"] = ov.get("bgmFile", "music/Velocity_Spike.mp3")
+    props["bgmVolume"] = ov.get("bgmVolume", 0.08)
+    if "keiVibe" in ov:
+        props["keiVibe"] = ov["keiVibe"]
+
+    props_tmp = CLIPS_DIR / f"props_{tag}.json"
+    props_tmp.write_text(json.dumps(props), encoding="utf-8")
+
+    out_name = ov.get("outName", f"op_{tag.lower()}_recap_16x9.mp4")
+    out_p = OUT_DIR / out_name
+    t0 = time.time()
+    print(f"[RENDER_START] {tag} -> {out_p} ({props['totalDurSec']:.1f}s)", flush=True)
+    res = subprocess.run(
+        [
+            "npx.cmd", "remotion", "render", str(BUNDLE_DIR), "MatchRecap16x9", str(out_p),
+            f"--props={props_tmp}", "--overwrite", "--concurrency=3", "--timeout=120000",
+        ],
+        cwd=str(PROJ),
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        print(f"[RENDER_ERR] {tag}: {res.stderr[-800:]}", flush=True)
+        return False
+    mb = out_p.stat().st_size / (1024 * 1024)
+    print(f"[RENDER_OK] {out_name} | {mb:.1f} MB | {time.time()-t0:.1f}s", flush=True)
+
+    # Probe intro (1.2s), mid-match action (50%), late burst (85%), and outro reveal (last 2s)
+    total = props["totalDurSec"]
+    for i, sec in enumerate([1.2, total * 0.45, total * 0.85, total - 2.0]):
+        img_p = VERIFY_DIR / f"{tag}_{i}.jpg"
+        subprocess.run(
+            ["ffmpeg", "-y", "-ss", f"{sec:.1f}", "-i", str(out_p), "-frames:v", "1", "-vf", "scale=640:-1", "-q:v", "4", str(img_p)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--matches", nargs="+", default=["M03", "M11"])
+    parser.add_argument("--rebuild-bundle", action="store_true")
+    parser.add_argument("--cleanup", action="store_true")
+    args = parser.parse_args()
+
+    t_all = time.time()
+    if not ensure_bundle(rebuild=args.rebuild_bundle):
+        return
+    ok = sum(1 for m in args.matches if render_match(m.upper()))
+    if args.cleanup and BUNDLE_DIR.exists():
+        shutil.rmtree(BUNDLE_DIR, ignore_errors=True)
+    print(f"DONE_OP_RENDER {ok}/{len(args.matches)} in {time.time()-t_all:.1f}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

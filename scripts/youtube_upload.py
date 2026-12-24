@@ -1,0 +1,1028 @@
+"""
+YouTube Data API v3 CLI Uploader (Kei OS // RadiCalzMad)
+Supports single-video uploads and batch uploads with OAuth2 Desktop Flow
+(opens default browser — including Firefox — once and caches refresh token).
+"""
+
+import argparse
+import glob
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
+from googleapiclient.http import MediaFileUpload
+
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube",
+]
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+SECRETS_DIR = PROJECT_DIR / "secrets"
+SECRETS_DIR.mkdir(parents=True, exist_ok=True)
+DEFAULT_CLIENT_SECRET = SECRETS_DIR / "client_secret.json"
+DEFAULT_TOKEN = SECRETS_DIR / "youtube_token.json"
+
+OUTPUT_SHORTS_DIR = Path(r"Z:\Coding\Weekend Stuff\output\shorts")
+
+NOV_BATCH = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "november_aces_and_chaos_16x9.mp4",
+        "title": "0.80s LEFT 5K ACE & CHAOS // Valorant November Highlights",
+        "description": (
+            "Two 5K Aces, two 22HP/15HP pistol clutches, a 0.80s clock-beating Lotus Ace, "
+            "and a 360 finish — all from November ShadowPlay 240fps clips.\n\n"
+            "0:00 0.05s Defuse Pain\n"
+            "0:07 22 HP Ghost 4K (Corrode)\n"
+            "0:29 \"You Coward!\" Sunset Pistol 4K\n"
+            "0:54 Ghost-Only 5K Ace\n"
+            "1:18 0.80s Left Lotus 5K Ace\n"
+            "1:48 360 Stinger\n\n"
+            "#valorant #valoranthighlights #valorantclips #ace #radiant"
+        ),
+        "tags": ["valorant", "valorant highlights", "valorant ace", "valorant clutch", "valorant montage", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "nov_goty_5k_ace_short_9x16.mp4",
+        "title": "0.80 SECONDS LEFT 5K ACE CLUTCH 🏆 #shorts #valorant",
+        "description": "11-8 Lotus 5K Ace with 0.80s left on the clock. \"Game of the year edition bro!\" #valorant #shorts #valorantclips #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant ace", "valorant clutch", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "nov_ghost_5k_ace_short_9x16.mp4",
+        "title": "GHOST ONLY 5K ACE 💀 No Rifle Needed #shorts #valorant",
+        "description": "Clean Ghost-only 5K Ace (\"Reverse Ace!\"). #valorant #shorts #valorantclips #ace #ghost",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant ace", "ghost ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "nov_pistol_coward_4k_short_9x16.mp4",
+        "title": "15 HP PISTOL 4K + \"YOU COWARD!\" 😂 #shorts #valorant",
+        "description": "Sunset pistol round 4K clutch at 15 HP inside the bubble. #valorant #shorts #valorantclips #valorantfunny",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant funny", "pistol clutch", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+ACE_BATCH_1 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_six_aces_each_kill_16x9.mp4",
+        "title": "6 VALORANT ACES — EVERY SINGLE KILL (30 KILLS) // Beat-Synced Montage",
+        "description": (
+            "Zero skipped frags — every single kill (1/5 through 5/5) across 6 Valorant 5K Aces, beat-synced.\n\n"
+            "0:00 Ace 1/6 — Split Sheriff-Only 5K\n"
+            "0:25 Ace 2/6 — Corrode Elderflame Dragon Vandal 5K\n"
+            "0:42 Ace 3/6 — Split Reyna Empress Phantom 5K\n"
+            "1:07 Ace 4/6 — Ascent Neon Overdrive 5K\n"
+            "1:29 Ace 5/6 — Lotus Reyna Empress 5K\n"
+            "1:49 Ace 6/6 — Abyss Ghost to Vandal 5K\n\n"
+            "#valorant #valorantace #valorantmontage #valorantclips #radiant"
+        ),
+        "tags": ["valorant", "valorant ace", "valorant montage", "valorant highlights", "ace compilation", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_split_sheriff_ace_9x16.mp4",
+        "title": "SHERIFF ONLY 5K ACE IN 22 SECONDS 🎯 (All 5 Kills) #shorts #valorant",
+        "description": "Every single kill 1/5 to 5/5 — Sheriff-only Reyna Empress 5K Ace on Split. #valorant #shorts #sheriff #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "sheriff ace", "valorant ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_corrode_dragon_ace_9x16.mp4",
+        "title": "ELDERFLAME DRAGON 5K ACE 🔥 4 Kills in 6 Seconds #shorts #valorant",
+        "description": "Every kill 1/5 through 5/5 with the Elderflame Dragon Vandal finisher on Corrode. #valorant #shorts #ace #vandal",
+        "tags": ["valorant", "shorts", "valorant shorts", "elderflame", "valorant ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_split_phantom_ace_9x16.mp4",
+        "title": "REYNA EMPRESS PHANTOM 5K ACE 👑 (Every Kill 1/5 to 5/5) #shorts #valorant",
+        "description": "Every kill 1/5 to 5/5 on Split — Mid pick, B Heaven carrier kill, Empress chain Ace. #valorant #shorts #reyna #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "reyna ace", "valorant ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_ascent_neon_ace_9x16.mp4",
+        "title": "NEON SPEED 5K ACE ON ASCENT ⚡ (All 5 Kills) #shorts #valorant",
+        "description": "Every kill 1/5 through 5/5 — Top Mid opener, B Logs, slide double, full team wipe on Ascent. #valorant #shorts #neon #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "neon ace", "valorant ace", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+ACE_BATCH_2 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_batch2_aces_clutches_16x9.mp4",
+        "title": "3 MORE ACES + 2 CLUTCHES — EVERY KILL SHOWN // Valorant Montage",
+        "description": (
+            "Lotus Empress 5K Ace, Abyss Ghost-to-Vandal 5K Ace, Bind Viper Pit 5K Ace, plus 1v4 Empress & 22 HP Ghost Clutches.\n\n"
+            "0:00 Act 1 — Lotus Reyna Empress 5K Ace\n"
+            "0:20 Act 2 — Abyss Ghost to Vandal 5K Ace\n"
+            "0:40 Act 3 — Bind Viper's Pit 5K Ace\n"
+            "1:04 Bonus 1 — Bind Empress 1v4 Clutch Defuse\n"
+            "1:29 Bonus 2 — Corrode 22 HP Ghost 4K\n\n"
+            "#valorant #valorantace #valorantclutch #valorantmontage #radiant"
+        ),
+        "tags": ["valorant", "valorant ace", "valorant clutch", "valorant montage", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_lotus_empress_ace_9x16.mp4",
+        "title": "LOTUS REYNA EMPRESS 5K ACE 👑 (All 5 Kills) #shorts #valorant",
+        "description": "Every single kill 1/5 to 5/5 — A Rubble double, carrier kill, Empress popped, Lotus 5K Ace. #valorant #shorts #reyna #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "reyna ace", "lotus ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_abyss_empress_ace_9x16.mp4",
+        "title": "GHOST TO VANDAL 5K ACE ON ABYSS 💀 (All 5 Kills) #shorts #valorant",
+        "description": "Every kill 1/5 to 5/5 — Ghost double into Vandal pickup and defuse-bait 5K Ace on Abyss. #valorant #shorts #abyss #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "abyss ace", "valorant ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_bind_viper_pit_ace_9x16.mp4",
+        "title": "5K ACE INSIDE VIPER'S PIT ON BIND ☠️ (All 5 Kills) #shorts #valorant",
+        "description": "Every kill 1/5 to 5/5 pushing straight through Viper's Pit on Bind A Site. #valorant #shorts #bind #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "bind ace", "valorant ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_bind_empress_clutch_9x16.mp4",
+        "title": "REYNA EMPRESS 1v4 CLUTCH DEFUSE 👑 (All 4 Kills) #shorts #valorant",
+        "description": "Every kill 1/4 to 4/4 in a Bind A-Site Empress 1v4 clutch defuse. #valorant #shorts #clutch #reyna",
+        "tags": ["valorant", "shorts", "valorant shorts", "1v4 clutch", "reyna clutch", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+ACE_BATCH_3 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_dec_four_aces_16x9.mp4",
+        "title": "4 DECEMBER ACES IN 98 SECONDS — EVERY KILL SHOWN // Valorant Montage",
+        "description": (
+            "All 4 December 2026 ShadowPlay 5K Aces back-to-back with every single kill 1/5 to 5/5 shown, plus the 22 HP Ghost 4K bonus.\n\n"
+            "0:00 Ace 1/4 — 9-Second Split 5K (Phantom 4K + Classic Swap)\n"
+            "0:14 Ace 2/4 — Dec 18 Sunset Clove 5K Ace\n"
+            "0:34 Ace 3/4 — Dec 15 Lotus Clove 5K Ace\n"
+            "0:57 Ace 4/4 — Dec 8 Pearl Clove 5K Ace\n"
+            "1:16 Bonus — Corrode 22 HP Ghost 4K\n\n"
+            "#valorant #valorantace #valorantmontage #valorantclips #radiant"
+        ),
+        "tags": ["valorant", "valorant ace", "valorant montage", "valorant highlights", "clove ace", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_dec08_9sec_ace_9x16.mp4",
+        "title": "9-SECOND 5K ACE (0 Ammo Classic Swap) ⚡ #shorts #valorant",
+        "description": "4 kills with the Phantom until 0/30, instant Classic swap for the 5K Ace in 9 seconds. #valorant #shorts #ace #classic",
+        "tags": ["valorant", "shorts", "valorant shorts", "fast ace", "valorant ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_dec18_sunset_clove_ace_9x16.mp4",
+        "title": "CLOVE SMOKE SPRAY 5K ACE ON SUNSET 🔥 (All 5 Kills) #shorts #valorant",
+        "description": "Every single kill 1/5 to 5/5 — Sunset Clove Phantom 5K Ace. #valorant #shorts #clove #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "clove ace", "sunset ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_dec15_lotus_clove_ace_9x16.mp4",
+        "title": "LOTUS CLOVE 5K ACE 👑 (Every Kill 1/5 to 5/5) #shorts #valorant",
+        "description": "Every single kill 1/5 to 5/5 — B Main to Pillars, Meddle swing, Lotus 5K Ace. #valorant #shorts #lotus #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "lotus ace", "clove ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_dec08_pearl_clove_ace_9x16.mp4",
+        "title": "PEARL CLOVE 5K ACE 🎯 (All 5 Kills) #shorts #valorant",
+        "description": "Every single kill 1/5 to 5/5 on Pearl with Clove. #valorant #shorts #pearl #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "pearl ace", "clove ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_corrode_22hp_ghost_4k_9x16.mp4",
+        "title": "SURVIVED ON 22 HP FOR THE GHOST 4K 😱 #shorts #valorant",
+        "description": "\"Help me!\" — survived on 22 HP and clutched the Ghost 4K on Corrode. #valorant #shorts #ghost #clutch",
+        "tags": ["valorant", "shorts", "valorant shorts", "ghost 4k", "valorant clutch", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+ACE_BATCH_4 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_vault_aces_16x9.mp4",
+        "title": "APR–AUG 2026 VAULT HIGHLIGHTS — 3 ACES + 3 4K CLUTCHES // Valorant",
+        "description": (
+            "Untouched ShadowPlay highlights from April to August 2026 with minimal HUD and every kill synced.\n\n"
+            "0:00 [2026-04-24] Reyna Empress 5K Ace Round Win\n"
+            "0:32 [2026-04-28] 4K Pistol Clutch\n"
+            "0:53 [2026-05-08] Reyna Empress 5K Ace (Spike Lost)\n"
+            "1:21 [2026-05-08] 4K Sheriff Clutch Defuse\n"
+            "1:46 [2026-05-25] Spectrum Phantom 5K Ace\n"
+            "2:14 [2026-08-22] Sheriff 4K Clutch\n\n"
+            "#valorant #valorantace #valorantclutch #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "valorant ace", "valorant clutch", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_apr24_ace_9x16.mp4",
+        "title": "REYNA EMPRESS 5K ACE 👑 #shorts #valorant",
+        "description": "Recorded: April 24, 2026 (2026-04-24). Every kill 1/5 to 5/5 in a Reyna Empress 5K Ace round win. #valorant #shorts #ace #reyna",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant ace", "reyna ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_may08_ace_9x16.mp4",
+        "title": "5K ACE BUT THE SPIKE EXPLODED 💀 #shorts #valorant",
+        "description": "Recorded: May 8, 2026 (2026-05-08). Wiped all 5 enemies for the 5K Ace but ran out of time on the spike. #valorant #shorts #ace #valorantclips",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant ace", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_may25_ace_9x16.mp4",
+        "title": "SPECTRUM PHANTOM 5K ACE 🎯 #shorts #valorant",
+        "description": "Recorded: May 25, 2026 (2026-05-25). Picked up a Spectrum Phantom mid-round and closed out the 5K Ace. #valorant #shorts #ace #phantom",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant ace", "spectrum phantom", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_may08_clutch_9x16.mp4",
+        "title": "SHERIFF 4K CLUTCH DEFUSE 🏆 #shorts #valorant",
+        "description": "Recorded: May 8, 2026 (2026-05-08). 4K Sheriff clutch and spike defuse. #valorant #shorts #clutch #sheriff",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant clutch", "sheriff 4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_aug22_clutch_9x16.mp4",
+        "title": "CLEAN SHERIFF 4K CLUTCH ⚡ #shorts #valorant",
+        "description": "Recorded: August 22, 2026 (2026-08-22). Crisp 4K Sheriff clutch round. #valorant #shorts #clutch #sheriff",
+        "tags": ["valorant", "shorts", "valorant shorts", "sheriff clutch", "valorant 4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_apr28_pistol_9x16.mp4",
+        "title": "PISTOL ROUND 4K CLUTCH 🔥 #shorts #valorant",
+        "description": "Recorded: April 28, 2026 (2026-04-28). Classic into Sheriff pickup 4K pistol round clutch. #valorant #shorts #pistol #clutch",
+        "tags": ["valorant", "shorts", "valorant shorts", "pistol clutch", "valorant 4k", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+ACE_BATCH_5 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_throwback_aces_16x9.mp4",
+        "title": "2023 THROWBACK VAULT — 5 ACES + 2 HP 4K CLUTCH // Valorant",
+        "description": (
+            "Old 2023 ShadowPlay clips recovered from the archive — 5 full 5K Aces plus a 2 HP 4K clutch, dated per clip.\n\n"
+            "0:00 [2023-10-20] 13-Second Neon 5K Ace\n"
+            "0:18 [2023-10-21] Skye Chronovoid Vandal 5K Ace\n"
+            "0:44 [2023-10-23] Yoru Chronovoid Vandal 5K Ace\n"
+            "1:18 [2023-11-13] Yoru Vandal 5K Ace\n"
+            "1:44 [2023-12-20] Neon Vandal + Overdrive 5K Ace\n"
+            "2:10 [2023-10-09] 2 HP Yoru 4K Clutch\n\n"
+            "#valorant #valorantthrowback #valorantace #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "valorant throwback", "valorant 2023", "valorant ace", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_oct20_ace_9x16.mp4",
+        "title": "13-SECOND NEON 5K ACE (2023 Throwback) ⚡ #shorts #valorant",
+        "description": "Recorded: October 20, 2023 (2023-10-20). Throwback 13-second Neon 5K Ace from the 2023 archive. #valorant #shorts #neon #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "neon ace", "valorant 2023", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_oct21_ace_9x16.mp4",
+        "title": "2023 SKYE VANDAL 5K ACE 🎯 #shorts #valorant",
+        "description": "Recorded: October 21, 2023 (2023-10-21). Throwback Skye Chronovoid Vandal 5K Ace from the 2023 archive. #valorant #shorts #ace #valorant2023",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant ace", "valorant 2023", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_oct23_ace_9x16.mp4",
+        "title": "2023 YORU 5K ACE 👑 #shorts #valorant",
+        "description": "Recorded: October 23, 2023 (2023-10-23). Throwback Yoru Dimensional Drift + Vandal 5K Ace from the 2023 archive. #valorant #shorts #yoru #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "yoru ace", "valorant 2023", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_nov13_ace_9x16.mp4",
+        "title": "2023 YORU RETAKE 5K ACE 🔥 #shorts #valorant",
+        "description": "Recorded: November 13, 2023 (2023-11-13). Throwback Yoru 5K Ace from the 2023 archive. #valorant #shorts #yoru #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "yoru ace", "valorant 2023", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_dec20_ace_9x16.mp4",
+        "title": "2023 NEON OVERDRIVE 5K ACE ⚡ #shorts #valorant",
+        "description": "Recorded: December 20, 2023 (2023-12-20). Throwback Vandal into Neon Overdrive 5K Ace from the 2023 archive. #valorant #shorts #neon #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "neon ace", "valorant 2023", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_oct09_2hp_9x16.mp4",
+        "title": "2 HP YORU 4K CLUTCH (2023 Throwback) 😱 #shorts #valorant",
+        "description": "Recorded: October 9, 2023 (2023-10-09). Survived on 2 HP and closed out the 4K round win. #valorant #shorts #clutch #yoru",
+        "tags": ["valorant", "shorts", "valorant shorts", "2hp clutch", "valorant 2023", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+ACE_BATCH_6 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_cross_era_vault_16x9.mp4",
+        "title": "2023 to 2026 VALORANT VAULT — 2 ACES + 4 CLUTCH ROUNDS // Minimal HUD",
+        "description": (
+            "Cross-era ShadowPlay vault highlights from 2023 through 2026 with minimal HUD and verified kill counters.\n\n"
+            "0:00 [2025-06-08] Classic to Sheriff 5K Ace\n"
+            "0:19 [2024-09-18] Icebox Yoru 5K Ace + Defuse\n"
+            "0:47 [2026-04-28] Reyna Empress 4K Clutch Win\n"
+            "1:16 [2026-11-03] Haven Reyna 4K Round Defuse Win\n"
+            "1:42 [2023-10-15] Ascent 3K Flawless Round\n"
+            "2:00 [2023-09-18] Bind Yoru 3K Win\n\n"
+            "#valorant #valorantace #valorantclutch #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "valorant ace", "valorant highlights", "valorant clutch", "valorant throwback", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_25_jun08_ace_9x16.mp4",
+        "title": "CLASSIC TO SHERIFF 5K ACE 🎯 (2025 Pistol Round) #shorts #valorant",
+        "description": "Recorded: June 8, 2025 (2025-06-08). Classic triple into Sheriff double for the full 5K pistol round Ace. #valorant #shorts #ace #sheriff",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant ace", "sheriff ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_24_sep18_ace_9x16.mp4",
+        "title": "ICEBOX YORU 5K ACE + DEFUSE 👑 (2024 Throwback) #shorts #valorant",
+        "description": "Recorded: September 18, 2024 (2024-09-18). Every single kill 1/5 to 5/5 plus the spike defuse win on Icebox. #valorant #shorts #yoru #ace",
+        "tags": ["valorant", "shorts", "valorant shorts", "yoru ace", "icebox ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_apr28_clutch_win_9x16.mp4",
+        "title": "EMPRESS 4K CLUTCH WIN THROUGH BLIND 🔥 #shorts #valorant",
+        "description": "Recorded: April 28, 2026 (2026-04-28). Reyna Empress 4K finishing out a blind push for the round win (5K round). #valorant #shorts #reyna #clutch",
+        "tags": ["valorant", "shorts", "valorant shorts", "reyna clutch", "valorant 4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_26_nov03_defuse_9x16.mp4",
+        "title": "HAVEN REYNA 4K ROUND + DEFUSE WIN 🏆 #shorts #valorant",
+        "description": "Recorded: November 3, 2026 (2026-11-03). Closing 3 kills of a 4K round plus the spike defuse win on Haven. #valorant #shorts #haven #reyna",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant defuse", "reyna 4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_oct15_flawless_9x16.mp4",
+        "title": "2023 ASCENT 3K FLAWLESS ROUND ⚡ #shorts #valorant",
+        "description": "Recorded: October 15, 2023 (2023-10-15). Crisp 3K opener in a team Flawless round on Ascent. #valorant #shorts #valorant2023 #flawless",
+        "tags": ["valorant", "shorts", "valorant shorts", "valorant 2023", "flawless", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "beat_23_sep18_yoru3k_9x16.mp4",
+        "title": "2023 BIND YORU 3K WIN 💀 #shorts #valorant",
+        "description": "Recorded: September 18, 2023 (2023-09-18). Throwback Bind Yoru Vandal 3K round win. #valorant #shorts #yoru #valorant2023",
+        "tags": ["valorant", "shorts", "valorant shorts", "yoru", "valorant 2023", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+OUTPLAYED_BATCH_1 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m03_hush_abyss_36k_16x9.mp4",
+        "title": "I DROPPED 36 KILLS ON ABYSS — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 23, 2026 | Map: Abyss | Agent: Hush\n\n"
+            "Jump straight in and see if 36 kills, 50% HS, and a clutch were enough to bring it home.\n\n"
+            "#valorant #valoranthush #valorantabyss #valoranthighlights #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "abyss", "valorant full match", "36 kills", "valorant recap", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m11_reyna_sunset_22k_16x9.mp4",
+        "title": "64% HEADSHOTS & 22 KILLS ON SUNSET — WIN OR LOSE? // Reyna Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 23, 2026 | Map: Sunset | Agent: Reyna\n\n"
+            "14 headshots out of 22 kills (64% HS) — watch to the end to see if it ended in Victory or Defeat.\n\n"
+            "#valorant #valorantreyna #valorantsunset #valoranthighlights #radicalzmad"
+        ),
+        "tags": ["valorant", "reyna", "sunset", "valorant full match", "headshot", "valorant recap", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+
+OUTPLAYED_BATCH_2 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m03_hush_abyss_36k_16x9.mp4",
+        "title": "I DROPPED 36 KILLS ON ABYSS — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 23, 2026 | Map: Abyss | Agent: Hush\n\n"
+            "Jump straight in and see if 36 kills, 50% HS, and a clutch were enough to bring it home.\n\n"
+            "#valorant #valoranthush #valorantabyss #valoranthighlights #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "abyss", "valorant full match", "36 kills", "valorant recap", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m01_chamber_haven_30k_16x9.mp4",
+        "title": "30 KILLS WITH CHAMBER ON HAVEN — WIN OR LOSE? // Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 22, 2026 | Map: Haven | Agent: Chamber\n\n"
+            "30 kills and 15 headshots — watch to the end to see if it ended in Victory or Defeat.\n\n"
+            "#valorant #chamber #haven #valorantfullmatch #radicalzmad"
+        ),
+        "tags": ["valorant", "chamber", "haven", "30 kills", "valorant full match", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m02_hush_lotus_26k_16x9.mp4",
+        "title": "26 KILLS WITH HUSH ON LOTUS — WIN OR LOSE? // Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 22, 2026 | Map: Lotus | Agent: Hush\n\n"
+            "#valorant #hush #lotus #valorantfullmatch #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "lotus", "valorant full match", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m07_hush_bind_16k_16x9.mp4",
+        "title": "16 KILLS WITH HUSH ON BIND — WIN OR LOSE? // Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 23, 2026 | Map: Bind | Agent: Hush\n\n"
+            "#valorant #hush #bind #valorantfullmatch #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "bind", "valorant full match", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m08_hush_summit_22k_16x9.mp4",
+        "title": "64% HS & 22 KILLS ON SUMMIT — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 23, 2026 | Map: Summit | Agent: Hush\n\n"
+            "#valorant #hush #summit #valorantfullmatch #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "summit", "valorant full match", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m09_hush_abyss_21k_16x9.mp4",
+        "title": "21 KILLS WITH HUSH ON ABYSS — WIN OR LOSE? // Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 23, 2026 | Map: Abyss | Agent: Hush\n\n"
+            "#valorant #hush #abyss #valorantfullmatch #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "abyss", "valorant full match", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m10_hush_corrode_25k_16x9.mp4",
+        "title": "25 KILLS, 10 DEATHS ON CORRODE — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full match highlight recap (every kill + death, spoiler-free until the final reveal).\n"
+            "Recorded: December 23, 2026 | Map: Corrode | Agent: Hush\n\n"
+            "#valorant #hush #corrode #valorantfullmatch #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "corrode", "valorant full match", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+
+EWV2_M03_BATCH = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m03_c00_9x16.mp4",
+        "title": "3K IN 4 SECONDS... THEN THIS HAPPENED 💀 #shorts #valorant",
+        "description": "Hush 3K on Abyss followed by instant karma. Live karaoke comms + magnified killfeed. #valorant #shorts #hush #abyss #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "abyss", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m03_c01_9x16.mp4",
+        "title": "HUSH 3K ON ABYSS 🎯 (Part of 36-Kill Game) #shorts #valorant",
+        "description": "Hush 3K burst on Abyss during the 36-kill match. #valorant #shorts #hush #abyss #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "abyss", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m03_c07_9x16.mp4",
+        "title": "CLEAN 3K HOLD ON ABYSS 🔥 #shorts #valorant",
+        "description": "Hush 3K hold on Abyss during the 36-kill match. #valorant #shorts #hush #abyss #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "abyss", "valorant clips", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m03_c09_9x16.mp4",
+        "title": "FAST 3K SWEEP ON ABYSS ⚡ #shorts #valorant",
+        "description": "Hush fast 3K sweep on Abyss during the 36-kill match. #valorant #shorts #hush #abyss #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "abyss", "valorant highlights", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m03_c24_9x16.mp4",
+        "title": "3K TO CLOSE OUT A 36-KILL GAME 👑 #shorts #valorant",
+        "description": "Final 3K closing out a 36/11/9 Hush match on Abyss. #valorant #shorts #hush #abyss #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "abyss", "36 kills", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+EWV2_BATCH_2 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m10_c13_9x16.mp4",
+        "title": "HUSH 4K ON CORRODE (Op to 4K Finish) 🎯 #shorts #valorant",
+        "description": "Hush 4K round on Corrode (DEC 22, 2026) — Op double into close-range 4K finish. #valorant #shorts #hush #corrode #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "corrode", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m01_c21_9x16.mp4",
+        "title": "CHAMBER 3K... THEN INSTANT KARMA 💀 #shorts #valorant",
+        "description": "Chamber 3K on Haven followed by instant karma (DEC 23, 2026). #valorant #shorts #chamber #haven #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "chamber", "haven", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m10_c06_9x16.mp4",
+        "title": "3K HOLD ON CORRODE... ALMOST GOT AWAY 😅 #shorts #valorant",
+        "description": "Hush 3K hold on Corrode ending in a trade (DEC 22, 2026). Auto-censored comms. #valorant #shorts #hush #corrode #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "corrode", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m02_c04_9x16.mp4",
+        "title": "HUSH 3K THRIFTY ON LOTUS 🔥 #shorts #valorant",
+        "description": "Hush 3K Thrifty round win on Lotus (DEC 23, 2026). #valorant #shorts #hush #lotus #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "thrifty", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m09_c07_9x16.mp4",
+        "title": "FAST 3K ON ABYSS ⚡ #shorts #valorant",
+        "description": "Fast Hush 3K burst on Abyss (DEC 22, 2026). #valorant #shorts #hush #abyss #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "abyss", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m11_c22_9x16.mp4",
+        "title": "REYNA EMPRESS 3K ON SUNSET 👑 #shorts #valorant",
+        "description": "Reyna Empress 3K on Sunset (DEC 23, 2026). #valorant #shorts #reyna #sunset #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "reyna", "sunset", "empress", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+EWV2_BATCH_3 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m01_c13_9x16.mp4",
+        "title": "CHAMBER 3K ON HAVEN 🎯 #shorts #valorant",
+        "description": "Clean Chamber 3K on Haven (DEC 23, 2026). #valorant #shorts #chamber #haven #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "chamber", "haven", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m02_c02_9x16.mp4",
+        "title": "HUSH 3K ON LOTUS 🔥 #shorts #valorant",
+        "description": "Hush 3K + ally defuse on Lotus (DEC 23, 2026). #valorant #shorts #hush #lotus #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m02_c13_9x16.mp4",
+        "title": "HUSH 3K HOLD ON LOTUS ⚡ #shorts #valorant",
+        "description": "Hush 3K hold on Lotus (DEC 23, 2026). #valorant #shorts #hush #lotus #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m09_c17_9x16.mp4",
+        "title": "HUSH 3K ON ABYSS (Auto-Censored Comms 😅) #shorts #valorant",
+        "description": "Hush 3K on Abyss with soft-mute censored Hinglish comms (DEC 22, 2026). #valorant #shorts #hush #abyss #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "abyss", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m07_c01_9x16.mp4",
+        "title": "HUSH 3K AT 10 HP ON BIND 😱 #shorts #valorant",
+        "description": "Survived on 10 HP for the 3K round win on Bind (DEC 22, 2026). #valorant #shorts #hush #bind #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "bind", "10hp", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m01_c06_9x16.mp4",
+        "title": "CHAMBER 3K... THEN DEATH 💀 #shorts #valorant",
+        "description": "Chamber 3K on Haven ending with an instant B&W ragdoll death freeze (DEC 23, 2026). #valorant #shorts #chamber #haven #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "chamber", "haven", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m08_c03_9x16.mp4",
+        "title": "0.2s DOUBLE TO WIN THE ROUND ⚡ #shorts #valorant",
+        "description": "Instant 0.2s Phantom double kill to win the round on Summit (DEC 22, 2026). #valorant #shorts #hush #summit #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "summit", "double kill", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_m02_c24_9x16.mp4",
+        "title": "0.4s DOUBLE ON LOTUS 🎯 #shorts #valorant",
+        "description": "Instant 0.4s Vandal double kill on Lotus (DEC 23, 2026). #valorant #shorts #hush #lotus #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "double kill", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+EWV2_BATCH_4 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b4_m00_c23_9x16.mp4",
+        "title": "HUSH 4K ON SUMMIT 🔥 #shorts #valorant",
+        "description": "Hush 4K round on Summit (DEC 23, 2026). Live karaoke comms + magnified killfeed. #valorant #shorts #hush #summit #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "summit", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b4_m04_c00_9x16.mp4",
+        "title": "HUSH 4K + KNIFE FINISH ON CORRODE 🔪 #shorts #valorant",
+        "description": "Hush 4K round win capped off with a knife finish on Corrode (DEC 23, 2026). #valorant #shorts #hush #corrode #knifekill #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "corrode", "knife kill", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b4_m05_c04_9x16.mp4",
+        "title": "4K SWEEP TO WIN THE ROUND ON SUMMIT ⚡ #shorts #valorant",
+        "description": "Hush 4K round win sweep on Summit (DEC 23, 2026). #valorant #shorts #hush #summit #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "summit", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b4_m03_c18_9x16.mp4",
+        "title": "39-KILL BIND: HUSH 4K CLUTCH 👑 #shorts #valorant",
+        "description": "4K round from the 39/13/7 Hush game on Bind (DEC 23, 2026). #valorant #shorts #hush #bind #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "bind", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b4_m03_c09_9x16.mp4",
+        "title": "5K ACE ON BIND... THEN MOLLY KARMA 💀 #shorts #valorant",
+        "description": "Full 5K Hush Ace during the 39/13/7 Bind match — killed by Phoenix molly right after the Ace banner! (DEC 23, 2026). #valorant #shorts #hush #bind #ace #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "bind", "valorant ace", "funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b4_m03_c16_9x16.mp4",
+        "title": "3K IN 4.0 SECONDS ON BIND ⚡ #shorts #valorant",
+        "description": "Blistering 4.0s Hush 3K round win during the 39-kill Bind match (DEC 23, 2026). #valorant #shorts #hush #bind #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "bind", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b4_m07_c14_9x16.mp4",
+        "title": "ALL-HEADSHOT 3K IN 4.9s... THEN DEATH 🎯 #shorts #valorant",
+        "description": "200+160+160 triple headshot burst in 4.9s on Bind ending in a trade (DEC 24, 2026). #valorant #shorts #hush #bind #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "bind", "headshot", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b4_m01_c23_9x16.mp4",
+        "title": "0.1s DOUBLE TO WIN THE MATCH 13-7 🏆 #shorts #valorant",
+        "description": "Instant 0.1s Vandal double kill on Bind match point (13-7 WIN, DEC 23, 2026). #valorant #shorts #hush #bind #doublekill #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "bind", "match point", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+OUTPLAYED_BATCH_3 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m03b_hush_bind_39k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m03b_bind_39k.jpg",
+        "title": "39 KILLS & 56% HS ON BIND — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a wild 39/13/7 Hush game on Bind (2026-12-23, 56% HS, 10 multi-kill bursts) "
+            "with live reactive Kei mascot overlay and extended death context. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #bind #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "bind", "39 kills", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m24_hush_corrode_33k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m24_corrode_33k.jpg",
+        "title": "33 KILLS & 57 FRAGS ON CORRODE — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a chaotic 33/24/11 Hush game on Corrode (2026-12-24, 52% HS, 41 clips) "
+            "with live reactive Kei mascot overlay and extended death context. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #corrode #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "corrode", "33 kills", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+
+def locate_client_secret(explicit_path: str | None) -> Path:
+    if explicit_path:
+        p = Path(explicit_path)
+        if p.exists():
+            return p
+        raise FileNotFoundError(f"Client secret file not found: {p}")
+
+    if DEFAULT_CLIENT_SECRET.exists():
+        return DEFAULT_CLIENT_SECRET
+
+    # Auto-check Downloads or secrets/ for Google Cloud client_secret_*.json
+    candidates = list(SECRETS_DIR.glob("client_secret*.json"))
+    downloads = Path.home() / "Downloads"
+    if downloads.exists():
+        candidates.extend(sorted(downloads.glob("client_secret*.json"), key=lambda x: x.stat().st_mtime, reverse=True))
+
+    if candidates:
+        chosen = candidates[0]
+        if chosen.parent != SECRETS_DIR:
+            import shutil
+            shutil.copy2(chosen, DEFAULT_CLIENT_SECRET)
+            print(f"[*] Copied {chosen.name} -> {DEFAULT_CLIENT_SECRET}")
+            return DEFAULT_CLIENT_SECRET
+        return chosen
+
+    raise FileNotFoundError(
+        f"Missing OAuth client_secret.json.\n"
+        f"Place your Google Cloud Desktop OAuth JSON at:\n  {DEFAULT_CLIENT_SECRET}\n"
+        f"or pass --client-secret <path>."
+    )
+
+
+def get_youtube_service(client_secret_path: Path, reauth: bool = False):
+    creds = None
+    if DEFAULT_TOKEN.exists() and not reauth:
+        stored_scopes = json.loads(DEFAULT_TOKEN.read_text(encoding="utf-8")).get("scopes") or SCOPES
+        creds = Credentials.from_authorized_user_file(str(DEFAULT_TOKEN), stored_scopes)
+
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token and not reauth:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(str(client_secret_path), SCOPES)
+            print("[*] Opening your default browser (Firefox) for Google OAuth sign-in...")
+            print("[!] IMPORTANT: On the account/channel picker, select the 'RadiCalzMad' Brand account!")
+            creds = flow.run_local_server(port=0, prompt="select_account")
+        DEFAULT_TOKEN.write_text(creds.to_json(), encoding="utf-8")
+        print(f"[OK] Saved OAuth token -> {DEFAULT_TOKEN}")
+
+    return build("youtube", "v3", credentials=creds)
+
+
+def verify_channel(youtube, expected_name: str = "RadiCalzMad") -> dict:
+    resp = youtube.channels().list(part="snippet,statistics", mine=True).execute()
+    items = resp.get("items", [])
+    if not items:
+        raise RuntimeError("No YouTube channel found on the authenticated Google account.")
+    ch = items[0]
+    title = ch["snippet"]["title"]
+    ch_id = ch["id"]
+    subs = ch.get("statistics", {}).get("subscriberCount", "?")
+    print(f"[*] Authenticated Channel: '{title}' (ID: {ch_id}, Subs: {subs})")
+    if expected_name and expected_name.lower() not in title.lower():
+        raise RuntimeError(
+            f"Authenticated as '{title}', NOT '{expected_name}'! "
+            f"Re-run with --reauth and select the '{expected_name}' Brand account on Google's channel picker."
+        )
+    return ch
+
+
+def upload_video(
+    youtube,
+    video_path: Path,
+    title: str,
+    description: str,
+    tags: list[str],
+    privacy: str = "public",
+    category_id: str = "20",  # Gaming
+    is_short: bool = False,
+) -> dict:
+    if not video_path.exists():
+        raise FileNotFoundError(f"Video not found: {video_path}")
+
+    body = {
+        "snippet": {
+            "title": title[:100],
+            "description": description[:5000],
+            "tags": tags,
+            "categoryId": category_id,
+            "defaultLanguage": "en",
+        },
+        "status": {
+            "privacyStatus": privacy,
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+
+    media = MediaFileUpload(
+        str(video_path),
+        mimetype="video/mp4",
+        chunksize=8 * 1024 * 1024,
+        resumable=True,
+    )
+
+    print(f"\n[*] Uploading: {video_path.name} ({video_path.stat().st_size / (1024*1024):.1f} MB)")
+    print(f"    Title: {title}")
+    request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
+
+    response = None
+    retries = 0
+    while response is None:
+        try:
+            status, response = request.next_chunk()
+            if status:
+                print(f"    Progress: {int(status.progress() * 100)}%", flush=True)
+        except HttpError as e:
+            if e.resp.status in [500, 502, 503, 504] and retries < 5:
+                retries += 1
+                wait = 2 ** retries
+                print(f"[!] Transient HTTP {e.resp.status}, retrying in {wait}s...", flush=True)
+                time.sleep(wait)
+            else:
+                raise
+
+    vid_id = response["id"]
+    actual_privacy = response.get("status", {}).get("privacyStatus", "unknown")
+    url = f"https://youtube.com/shorts/{vid_id}" if is_short else f"https://youtu.be/{vid_id}"
+    print(f"[OK] Uploaded ID={vid_id} | Privacy={actual_privacy} | URL={url}", flush=True)
+    if privacy == "public" and actual_privacy != "public":
+        print(
+            f"[!] Note: YouTube API locked this upload to '{actual_privacy}' (expected for unverified/testing OAuth apps). "
+            f"You can flip it to Public in 1 click inside YouTube Studio.",
+            flush=True,
+        )
+    return {"id": vid_id, "privacy": actual_privacy, "url": url, "title": title}
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Upload Valorant videos to RadiCalzMad via YouTube Data API v3")
+    parser.add_argument("--client-secret", type=str, default=None, help="Path to Google OAuth client_secret.json")
+    parser.add_argument("--reauth", action="store_true", help="Force fresh browser OAuth consent (switch channel)")
+    parser.add_argument("--auth-only", action="store_true", help="Authenticate & verify RadiCalzMad channel without uploading")
+    parser.add_argument("--batch-nov", action="store_true", help="Upload all 4 November Valorant videos")
+    parser.add_argument("--batch-ace1", action="store_true", help="Upload Batch 1 (4 Each-Kill Shorts + 6-Ace 16:9)")
+    parser.add_argument("--batch-ace2", action="store_true", help="Upload Batch 2 (4 More Shorts + 5-Act 16:9)")
+    parser.add_argument("--batch-ace3", action="store_true", help="Upload Batch 3 (5 Dec/22HP Shorts + Dec 4-Ace 16:9)")
+    parser.add_argument("--batch-4", action="store_true", help="Upload Batch 4 (6 Apr-Aug 2026 minimal-HUD Shorts + 16:9)")
+    parser.add_argument("--batch-5", action="store_true", help="Upload Batch 5 (6 2023 Throwback Shorts + 16:9)")
+    parser.add_argument("--batch-6", action="store_true", help="Upload Batch 6 (6 Cross-Era 2023-2026 Shorts + 16:9)")
+    parser.add_argument("--batch-op1", action="store_true", help="Upload Outplayed Canary Pair (M03 WIN + M11 LOSS)")
+    parser.add_argument("--batch-op2", action="store_true", help="Upload fixed M03 Hush + remaining 6 Outplayed matches")
+    parser.add_argument("--batch-ewv2", action="store_true", help="Upload 5 Eggwick v2 Shorts from M03")
+    parser.add_argument("--batch-ewv2-b2", action="store_true", help="Upload 6 Eggwick v2 Batch 2 Shorts")
+    parser.add_argument("--batch-ewv2-b3", action="store_true", help="Upload 8 Eggwick v2 Batch 3 Shorts")
+    parser.add_argument("--batch-ewv2-b4", action="store_true", help="Upload 8 Eggwick v2 Batch 4 Shorts (new Dec 23-24 games)")
+    parser.add_argument("--batch-op3", action="store_true", help="Upload 2 new Outplayed 16:9 Recaps (M03 Bind 39K + M24 Corrode 33K) w/ thumbnails")
+    parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
+    parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
+    parser.add_argument("--video-id", type=str, default=None, help="Existing YouTube video ID to update or set --thumbnail on")
+    parser.add_argument("--update-meta", action="store_true", help="Update title/description/tags/privacy on --video-id")
+    parser.add_argument("--tags", type=str, default=None, help="Comma-separated tags for --update-meta")
+    parser.add_argument("--file", type=str, default=None, help="Single MP4 path to upload")
+    parser.add_argument("--title", type=str, default=None, help="Video title")
+    parser.add_argument("--description", type=str, default="", help="Video description")
+    parser.add_argument("--privacy", choices=["public", "unlisted", "private"], default=None)
+    parser.add_argument("--short", action="store_true", help="Format output URL as /shorts/")
+    parser.add_argument("--expected-channel", type=str, default="RadiCalzMad")
+    args = parser.parse_args()
+
+    secret_path = locate_client_secret(args.client_secret)
+    youtube = get_youtube_service(secret_path, reauth=args.reauth)
+    verify_channel(youtube, expected_name=args.expected_channel)
+
+    if args.auth_only:
+        print("[OK] Auth verification complete.")
+        return
+
+    if args.delete_video_id:
+        youtube.videos().delete(id=args.delete_video_id).execute()
+        print(f"[OK] Deleted video ID={args.delete_video_id}")
+        return
+
+    if args.video_id and args.update_meta:
+        cur = youtube.videos().list(part="snippet,status", id=args.video_id).execute().get("items", [])
+        if not cur:
+            raise RuntimeError(f"Video not found: {args.video_id}")
+        item = cur[0]
+        snip = item["snippet"]
+        parts = []
+        body = {"id": args.video_id}
+        if args.title or args.description or args.tags is not None:
+            new_snip = {
+                "title": (args.title or snip["title"])[:100],
+                "description": (args.description if args.description else snip.get("description", ""))[:5000],
+                "categoryId": snip.get("categoryId", "20"),
+                "tags": [t.strip() for t in args.tags.split(",") if t.strip()] if args.tags is not None else snip.get("tags", []),
+            }
+            if "defaultLanguage" in snip:
+                new_snip["defaultLanguage"] = snip["defaultLanguage"]
+            body["snippet"] = new_snip
+            parts.append("snippet")
+        if args.privacy:
+            body["status"] = {
+                "privacyStatus": args.privacy,
+                "selfDeclaredMadeForKids": bool(item["status"].get("selfDeclaredMadeForKids", False)),
+            }
+            parts.append("status")
+        if not parts:
+            raise ValueError("--update-meta requires at least one of --title, --description, --tags, or --privacy")
+        updated = youtube.videos().update(part=",".join(parts), body=body).execute()
+        new_title = updated.get("snippet", {}).get("title", snip["title"])
+        new_priv = updated.get("status", {}).get("privacyStatus", item["status"]["privacyStatus"])
+        print(f"[OK] Updated {args.video_id} | Title={new_title} | Privacy={new_priv}")
+        if args.thumbnail:
+            thumb_p = Path(args.thumbnail)
+            youtube.thumbnails().set(videoId=args.video_id, media_body=MediaFileUpload(str(thumb_p), mimetype="image/jpeg")).execute()
+            print(f"[OK] Set thumbnail for {args.video_id} <- {thumb_p}")
+        return
+
+    if args.video_id and args.thumbnail:
+        thumb_p = Path(args.thumbnail)
+        youtube.thumbnails().set(videoId=args.video_id, media_body=MediaFileUpload(str(thumb_p), mimetype="image/jpeg")).execute()
+        print(f"[OK] Set thumbnail for {args.video_id} <- {thumb_p}")
+        return
+
+    effective_privacy = args.privacy or "public"
+    results = []
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4:
+        batch = (
+            NOV_BATCH if args.batch_nov
+            else ACE_BATCH_1 if args.batch_ace1
+            else ACE_BATCH_2 if args.batch_ace2
+            else ACE_BATCH_3 if args.batch_ace3
+            else ACE_BATCH_4 if args.batch_4
+            else ACE_BATCH_5 if args.batch_5
+            else ACE_BATCH_6 if args.batch_6
+            else OUTPLAYED_BATCH_1 if args.batch_op1
+            else OUTPLAYED_BATCH_2 if args.batch_op2
+            else OUTPLAYED_BATCH_3 if args.batch_op3
+            else EWV2_M03_BATCH if args.batch_ewv2
+            else EWV2_BATCH_2 if args.batch_ewv2_b2
+            else EWV2_BATCH_3 if args.batch_ewv2_b3
+            else EWV2_BATCH_4
+        )
+        for item in batch:
+            res = upload_video(
+                youtube,
+                video_path=item["file"],
+                title=item["title"],
+                description=item["description"],
+                tags=item["tags"],
+                privacy=effective_privacy,
+                is_short=item["is_short"],
+            )
+            if item.get("thumbnail") and Path(item["thumbnail"]).exists():
+                tp = Path(item["thumbnail"])
+                youtube.thumbnails().set(videoId=res["id"], media_body=MediaFileUpload(str(tp), mimetype="image/jpeg")).execute()
+                print(f"[OK] Set thumbnail for {res['id']} <- {tp.name}", flush=True)
+            results.append(res)
+    elif args.file:
+        if not args.title:
+            raise ValueError("--title is required when uploading a single --file")
+        res = upload_video(
+            youtube,
+            video_path=Path(args.file),
+            title=args.title,
+            description=args.description,
+            tags=["valorant", "gaming", "radicalzmad"],
+            privacy=effective_privacy,
+            is_short=args.short,
+        )
+        results.append(res)
+    else:
+        parser.print_help()
+        return
+
+    summary_path = SECRETS_DIR / "last_upload_results.json"
+    summary_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    print(f"\n=== UPLOAD COMPLETE ({len(results)} video(s)) ===")
+    for r in results:
+        print(f"  - {r['title']} -> {r['url']} (privacy: {r['privacy']})")
+
+
+if __name__ == "__main__":
+    main()

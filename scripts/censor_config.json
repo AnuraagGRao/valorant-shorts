@@ -1,0 +1,31 @@
+{
+  "sfx_pool": [
+    "mute_01_tape_dip.wav",
+    "mute_03_mic_switch.wav",
+    "mute_04_velvet_tick.wav",
+    "mute_05_sub_thump.wav"
+  ],
+  "pad_before_sec": 0.04,
+  "pad_after_sec": 0.06,
+  "default_whisper_model": "base",
+  "mixed_audio_duck_db": -28,
+  "blocklist_words": [
+    "fuck", "fucking", "fucked", "fucker", "motherfucker", "mf",
+    "shit", "shitty", "bullshit",
+    "bitch", "bitches", "bitching",
+    "asshole", "bastard", "dick", "dickhead", "cock", "pussy",
+    "cunt", "whore", "slut", "retard", "retarded",
+    "madarchod", "madarchode", "maderchod", "bhenchod", "bhenchode", "behenchod", "behenchode",
+    "chode", "chod", "bc", "mc", "chutiya", "chutiye",
+    "bhosdike", "bsdk", "gandu", "harami", "kamina", "randi", "lodu", "lauda"
+  ],
+  "blocklist_phrases": [
+    ["mother", "chode"], ["mother", "chod"],
+    ["sister", "chode"], ["sister", "chod"],
+    ["madar", "chod"], ["madar", "chode"],
+    ["bhen", "chod"], ["bhen", "chode"],
+    ["behen", "chod"], ["behen", "chode"],
+    ["mother", "fucker"], ["mother", "fuckers"],
+    ["bull", "shit"], ["ass", "hole"], ["dick", "head"]
+  ]
+}

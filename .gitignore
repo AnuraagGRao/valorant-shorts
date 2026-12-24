@@ -32,3 +32,21 @@ scripts/*.png
 # Workspace skill sync
 .agents/
 skills-lock.json
+
+# OAuth credentials & tokens (never commit!)
+secrets/
+*client_secret*.json
+*youtube_token*.json
+public/nov_clips/
+public/ew_clips/
+public/y_clips/
+public/ew_sfx/
+public/kei/
+build_nov/
+scripts/ew_scan/
+scripts/scan_archive/
+scripts/scan_nov_dec/
+thumbnails/frames/
+thumbnails/finals/
+thumbnails/cutouts/
+thumbnails/refs/

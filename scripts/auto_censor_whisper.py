@@ -1,0 +1,271 @@
+"""
+Local Swear Auto-Censor & Word-Level Karaoke Caption Engine (Kei OS // RadiCalzMad)
+Runs faster-whisper locally ($0 cost) on either:
+  - Outplayed isolated Mic track (--track 2) -> surgical mute ONLY on Mic, Game untouched!
+  - Mixed audio / Stream VODs (--track 0)     -> short soft duck + rotated mute SFX overlay.
+
+Rotates Radi's 4 locked soft-mute WAVs (never repeats back-to-back):
+  mute_01_tape_dip.wav, mute_03_mic_switch.wav, mute_04_velvet_tick.wav, mute_05_sub_thump.wav
+"""
+
+import argparse
+import json
+import random
+import re
+import subprocess
+import wave
+from pathlib import Path
+import numpy as np
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+SFX_DIR = PROJECT_DIR / "public" / "ew_sfx"
+CONFIG_PATH = Path(__file__).resolve().parent / "censor_config.json"
+
+
+def load_config() -> dict:
+    return json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+
+
+def normalize_word(w: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", w.lower())
+
+
+def is_profane_token(raw_txt: str, blocklist: set[str]) -> bool:
+    norm = normalize_word(raw_txt)
+    if norm in blocklist:
+        return True
+    # Whisper (especially 'small') sometimes emits pre-masked profanity like "f**k!" or "s**t"
+    core = re.sub(r"^[^a-z0-9*]+|[^a-z0-9*]+$", "", raw_txt.lower())
+    if "*" in core and re.search(r"[a-z0-9]", core):
+        pattern = re.escape(core).replace(r"\*", "[a-z0-9]+")
+        if any(re.fullmatch(pattern, bw) for bw in blocklist):
+            return True
+        if re.fullmatch(r"[a-z]+\*+[a-z]+", core):
+            return True
+    return False
+
+
+def mask_word(w: str) -> str:
+    stripped = w.strip()
+    if len(stripped) <= 1:
+        return "*"
+    if len(stripped) == 2:
+        return stripped[0] + "*"
+    return stripped[0] + "*" * (len(stripped) - 2) + stripped[-1]
+
+
+def load_wav_mono_f32(path: Path, target_sr: int = 48000) -> np.ndarray:
+    tmp = path
+    if path.suffix.lower() != ".wav":
+        raise ValueError(f"Expected WAV file, got {path}")
+    with wave.open(str(tmp), "rb") as wf:
+        sr = wf.getframerate()
+        n_ch = wf.getnchannels()
+        raw = wf.readframes(wf.getnframes())
+    arr = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    if n_ch > 1:
+        arr = arr.reshape(-1, n_ch).mean(axis=1)
+    if sr != target_sr:
+        # Simple linear resample for short SFX WAVs
+        new_len = max(1, int(round(len(arr) * target_sr / sr)))
+        arr = np.interp(np.linspace(0, len(arr) - 1, new_len), np.arange(len(arr)), arr).astype(np.float32)
+    return arr
+
+
+def extract_track_wav(media_path: Path, track_idx: int, out_wav: Path, sr: int = 48000, channels: int = 2) -> None:
+    cmd = [
+        "ffmpeg", "-y", "-v", "quiet", "-i", str(media_path),
+        "-map", f"0:a:{track_idx}", "-ar", str(sr), "-ac", str(channels), "-c:a", "pcm_s16le",
+        str(out_wav),
+    ]
+    res = subprocess.run(cmd)
+    if res.returncode != 0:
+        raise RuntimeError(f"Failed extracting audio track 0:a:{track_idx} from {media_path}")
+
+
+def pick_rotated_sfx(pool: list[str], prev: str | None, rng: random.Random) -> str:
+    choices = [s for s in pool if s != prev] or pool
+    return rng.choice(choices)
+
+
+def apply_censors_to_wav(src_wav: Path, censors: list[dict], out_wav: Path, duck_db: float = -80.0) -> None:
+    """Mutes (or deeply ducks) censor windows on src_wav and overlays rotated soft-mute SFX."""
+    with wave.open(str(src_wav), "rb") as wf:
+        sr = wf.getframerate()
+        n_ch = wf.getnchannels()
+        raw = wf.readframes(wf.getnframes())
+    audio = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    if n_ch > 1:
+        audio = audio.reshape(-1, n_ch)
+    else:
+        audio = audio.reshape(-1, 1)
+
+    gain = 0.0 if duck_db <= -60.0 else float(10.0 ** (duck_db / 20.0))
+    fade_n = max(1, int(sr * 0.012))  # 12ms anti-click fade
+
+    sfx_cache: dict[str, np.ndarray] = {}
+    for c in censors:
+        s_idx = max(0, int(round(c["start"] * sr)))
+        e_idx = min(len(audio), int(round(c["end"] * sr)))
+        if e_idx <= s_idx:
+            continue
+        # Smooth duck envelope inside window
+        env = np.full((e_idx - s_idx, 1), gain, dtype=np.float32)
+        fn = min(fade_n, len(env) // 2)
+        if fn > 0:
+            env[:fn, 0] = np.linspace(1.0, gain, fn, dtype=np.float32)
+            env[-fn:, 0] = np.linspace(gain, 1.0, fn, dtype=np.float32)
+        audio[s_idx:e_idx] *= env
+
+        # Overlay rotated SFX (trim/pad at window start & end)
+        sfx_name = c["sfx"]
+        if sfx_name not in sfx_cache:
+            sfx_path = SFX_DIR / sfx_name
+            sfx_cache[sfx_name] = load_wav_mono_f32(sfx_path, target_sr=sr)
+        sfx = sfx_cache[sfx_name]
+        wlen = e_idx - s_idx
+        if len(sfx) <= wlen:
+            placed = sfx
+        else:
+            # Keep crisp onset + crisp release matching exact word duration
+            half_head = wlen // 2
+            half_tail = wlen - half_head
+            placed = np.concatenate([sfx[:half_head], sfx[-half_tail:]])
+        audio[s_idx : s_idx + len(placed)] += placed[:, None]
+
+    np.clip(audio, -0.98, 0.98, out=audio)
+    pcm = (audio * 32767.0).astype(np.int16)
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(n_ch)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes(pcm.tobytes())
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Local Whisper auto-censor + word-level captions")
+    parser.add_argument("input", type=str, help="Input MP4 or WAV file")
+    parser.add_argument("--track", type=int, default=2, help="Audio track index (Outplayed: 2=Mic, 1=Game, 0=Desktop)")
+    parser.add_argument("--mixed", action="store_true", help="Treat track as mixed audio (ducks instead of hard mute)")
+    parser.add_argument("--model", type=str, default=None, help="Whisper model size (tiny/base/small/medium)")
+    parser.add_argument("--device", type=str, default="cpu", help="cpu (default, safe) or cuda")
+    parser.add_argument("--language", type=str, default=None, help="Optional language code (e.g. en, hi)")
+    parser.add_argument("--out-dir", type=str, default=None, help="Output directory for JSON/WAV artifacts")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--skip-render-audio", action="store_true")
+    args = parser.parse_args()
+
+    from faster_whisper import WhisperModel
+
+    cfg = load_config()
+    media = Path(args.input).resolve()
+    out_dir = Path(args.out_dir).resolve() if args.out_dir else media.parent / f"{media.stem}_censor"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    is_wav = media.suffix.lower() == ".wav"
+    whisper_wav = out_dir / "src_track_16k.wav"
+    full_wav = media if is_wav else out_dir / "src_track_48k.wav"
+
+    if is_wav:
+        subprocess.run(["ffmpeg", "-y", "-v", "quiet", "-i", str(media), "-ar", "16000", "-ac", "1", str(whisper_wav)], check=True)
+    else:
+        extract_track_wav(media, args.track, whisper_wav, sr=16000, channels=1)
+        if not args.skip_render_audio:
+            extract_track_wav(media, args.track, full_wav, sr=48000, channels=2)
+
+    model_name = args.model or cfg.get("default_whisper_model", "base")
+    print(f"[Whisper] Loading '{model_name}' (word timestamps ON)...", flush=True)
+    # Feed float32 PCM directly to bypass PyAV 19's removed metadata_errors kwarg
+    audio_16k = load_wav_mono_f32(whisper_wav, target_sr=16000)
+    model = WhisperModel(model_name, device=args.device, compute_type="int8")
+    segments, info = model.transcribe(
+        audio_16k,
+        word_timestamps=True,
+        vad_filter=True,
+        language=args.language,
+    )
+
+    blocklist = set(normalize_word(w) for w in cfg.get("blocklist_words", []))
+    phrase_set = {
+        tuple(normalize_word(tok) for tok in ph)
+        for ph in cfg.get("blocklist_phrases", [])
+        if len(ph) >= 2
+    }
+    pad_before = float(cfg.get("pad_before_sec", 0.04))
+    pad_after = float(cfg.get("pad_after_sec", 0.06))
+    pool = list(cfg["sfx_pool"])
+    rng = random.Random(args.seed)
+    prev_sfx = None
+
+    raw_words = [w for seg in segments for w in (seg.words or [])]
+    captions = []
+    censors = []
+
+    i = 0
+    while i < len(raw_words):
+        # Check multi-word Hinglish/English phrases first (e.g. "mother chode", "sister chode")
+        matched_len = 0
+        for plen in (2,):
+            if i + plen <= len(raw_words):
+                tup = tuple(normalize_word(raw_words[i + j].word.strip()) for j in range(plen))
+                if tup in phrase_set:
+                    matched_len = plen
+                    break
+        if matched_len:
+            span = raw_words[i : i + matched_len]
+            sfx = pick_rotated_sfx(pool, prev_sfx, rng)
+            prev_sfx = sfx
+            censors.append({
+                "word": " ".join(w.word.strip() for w in span),
+                "start": round(max(0.0, float(span[0].start) - pad_before), 3),
+                "end": round(float(span[-1].end) + pad_after, 3),
+                "sfx": sfx,
+            })
+            for w in span:
+                raw_txt = w.word.strip()
+                captions.append({
+                    "word": mask_word(raw_txt),
+                    "start": round(float(w.start), 3),
+                    "end": round(float(w.end), 3),
+                    "censored": True,
+                })
+            i += matched_len
+            continue
+
+        w = raw_words[i]
+        raw_txt = w.word.strip()
+        is_bad = is_profane_token(raw_txt, blocklist)
+        if is_bad:
+            sfx = pick_rotated_sfx(pool, prev_sfx, rng)
+            prev_sfx = sfx
+            censors.append({
+                "word": raw_txt,
+                "start": round(max(0.0, float(w.start) - pad_before), 3),
+                "end": round(float(w.end) + pad_after, 3),
+                "sfx": sfx,
+            })
+        captions.append({
+            "word": mask_word(raw_txt) if is_bad else raw_txt,
+            "start": round(float(w.start), 3),
+            "end": round(float(w.end), 3),
+            "censored": is_bad,
+        })
+        i += 1
+
+    (out_dir / "captions.json").write_text(json.dumps(captions, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "censors.json").write_text(json.dumps(censors, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[OK] Lang={info.language} | Words={len(captions)} | Censors={len(censors)} -> {out_dir}", flush=True)
+
+    if not args.skip_render_audio:
+        duck_db = float(cfg.get("mixed_audio_duck_db", -28)) if args.mixed else -90.0
+        out_wav = out_dir / "censored_track.wav"
+        apply_censors_to_wav(full_wav, censors, out_wav, duck_db=duck_db)
+        print(f"[OK] Rendered censored WAV ({'duck' if args.mixed else 'hard mute'}) -> {out_wav}", flush=True)
+
+    whisper_wav.unlink(missing_ok=True)
+    if not is_wav:
+        full_wav.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    main()

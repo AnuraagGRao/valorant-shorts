@@ -1,0 +1,656 @@
+{
+  "ace1_corrode_dragon.mp4": [
+    {
+      "t": 4.3,
+      "teal_pct": 9.9,
+      "teal_jump": 9.9,
+      "skull_jump": 2.83
+    },
+    {
+      "t": 6.7,
+      "teal_pct": 3.77,
+      "teal_jump": 0.0,
+      "skull_jump": 36.76
+    },
+    {
+      "t": 7.7,
+      "teal_pct": 3.5,
+      "teal_jump": 0.0,
+      "skull_jump": 13.12
+    },
+    {
+      "t": 13.6,
+      "teal_pct": 10.01,
+      "teal_jump": 10.01,
+      "skull_jump": 2.38
+    },
+    {
+      "t": 16.8,
+      "teal_pct": 16.09,
+      "teal_jump": 10.65,
+      "skull_jump": 2.49
+    },
+    {
+      "t": 18.2,
+      "teal_pct": 22.07,
+      "teal_jump": 10.4,
+      "skull_jump": 1.92
+    },
+    {
+      "t": 19.5,
+      "teal_pct": 19.79,
+      "teal_jump": 6.27,
+      "skull_jump": 10.32
+    },
+    {
+      "t": 20.4,
+      "teal_pct": 17.08,
+      "teal_jump": 0.54,
+      "skull_jump": 12.47
+    },
+    {
+      "t": 21.4,
+      "teal_pct": 15.13,
+      "teal_jump": 0.42,
+      "skull_jump": 11.82
+    },
+    {
+      "t": 22.7,
+      "teal_pct": 4.22,
+      "teal_jump": 0.0,
+      "skull_jump": 19.23
+    }
+  ],
+  "ace2_abyss_empress.mp4": [
+    {
+      "t": 1.6,
+      "teal_pct": 5.92,
+      "teal_jump": 5.92,
+      "skull_jump": 8.75
+    },
+    {
+      "t": 2.5,
+      "teal_pct": 6.7,
+      "teal_jump": 0.27,
+      "skull_jump": 8.13
+    },
+    {
+      "t": 4.0,
+      "teal_pct": 13.99,
+      "teal_jump": 9.52,
+      "skull_jump": 8.14
+    },
+    {
+      "t": 4.9,
+      "teal_pct": 9.35,
+      "teal_jump": 0.0,
+      "skull_jump": 14.46
+    },
+    {
+      "t": 6.0,
+      "teal_pct": 16.46,
+      "teal_jump": 4.12,
+      "skull_jump": 5.6
+    },
+    {
+      "t": 7.9,
+      "teal_pct": 18.79,
+      "teal_jump": 11.27,
+      "skull_jump": 0.37
+    },
+    {
+      "t": 10.7,
+      "teal_pct": 11.27,
+      "teal_jump": 2.3,
+      "skull_jump": 19.09
+    },
+    {
+      "t": 11.9,
+      "teal_pct": 23.93,
+      "teal_jump": 11.21,
+      "skull_jump": 4.69
+    },
+    {
+      "t": 13.2,
+      "teal_pct": 5.49,
+      "teal_jump": 0.47,
+      "skull_jump": 114.37
+    },
+    {
+      "t": 14.0,
+      "teal_pct": 4.16,
+      "teal_jump": 0.01,
+      "skull_jump": 57.81
+    },
+    {
+      "t": 17.2,
+      "teal_pct": 35.81,
+      "teal_jump": 32.9,
+      "skull_jump": 9.24
+    },
+    {
+      "t": 25.6,
+      "teal_pct": 4.2,
+      "teal_jump": 4.2,
+      "skull_jump": 0.32
+    },
+    {
+      "t": 28.2,
+      "teal_pct": 15.19,
+      "teal_jump": 9.78,
+      "skull_jump": 9.02
+    },
+    {
+      "t": 29.2,
+      "teal_pct": 6.35,
+      "teal_jump": 1.95,
+      "skull_jump": 4.3
+    },
+    {
+      "t": 33.2,
+      "teal_pct": 1.78,
+      "teal_jump": 0.12,
+      "skull_jump": 66.87
+    },
+    {
+      "t": 34.4,
+      "teal_pct": 15.62,
+      "teal_jump": 15.62,
+      "skull_jump": 15.51
+    },
+    {
+      "t": 43.3,
+      "teal_pct": 7.01,
+      "teal_jump": 7.01,
+      "skull_jump": 5.68
+    }
+  ],
+  "ace3_lotus_empress.mp4": [
+    {
+      "t": 0.1,
+      "teal_pct": 1.91,
+      "teal_jump": 0.11,
+      "skull_jump": 10.25
+    },
+    {
+      "t": 1.0,
+      "teal_pct": 1.98,
+      "teal_jump": 0.11,
+      "skull_jump": 24.31
+    },
+    {
+      "t": 2.8,
+      "teal_pct": 7.08,
+      "teal_jump": 5.18,
+      "skull_jump": 0.76
+    },
+    {
+      "t": 5.2,
+      "teal_pct": 11.58,
+      "teal_jump": 4.43,
+      "skull_jump": 11.06
+    },
+    {
+      "t": 6.5,
+      "teal_pct": 11.26,
+      "teal_jump": 0.0,
+      "skull_jump": 63.26
+    },
+    {
+      "t": 7.4,
+      "teal_pct": 14.46,
+      "teal_jump": 0.0,
+      "skull_jump": 15.48
+    },
+    {
+      "t": 9.0,
+      "teal_pct": 3.61,
+      "teal_jump": 1.8,
+      "skull_jump": 19.98
+    },
+    {
+      "t": 10.4,
+      "teal_pct": 3.54,
+      "teal_jump": 0.94,
+      "skull_jump": 38.7
+    },
+    {
+      "t": 14.5,
+      "teal_pct": 2.15,
+      "teal_jump": 2.15,
+      "skull_jump": 19.03
+    },
+    {
+      "t": 18.8,
+      "teal_pct": 3.86,
+      "teal_jump": 3.86,
+      "skull_jump": 8.23
+    },
+    {
+      "t": 20.0,
+      "teal_pct": 4.75,
+      "teal_jump": 1.1,
+      "skull_jump": 21.86
+    },
+    {
+      "t": 21.5,
+      "teal_pct": 6.86,
+      "teal_jump": 2.52,
+      "skull_jump": 0.39
+    },
+    {
+      "t": 23.3,
+      "teal_pct": 4.02,
+      "teal_jump": 0.0,
+      "skull_jump": 37.1
+    },
+    {
+      "t": 27.5,
+      "teal_pct": 12.38,
+      "teal_jump": 12.38,
+      "skull_jump": 17.16
+    },
+    {
+      "t": 28.4,
+      "teal_pct": 3.27,
+      "teal_jump": 1.41,
+      "skull_jump": 1.64
+    },
+    {
+      "t": 29.3,
+      "teal_pct": 13.02,
+      "teal_jump": 6.62,
+      "skull_jump": 0.34
+    },
+    {
+      "t": 31.4,
+      "teal_pct": 12.24,
+      "teal_jump": 10.32,
+      "skull_jump": 1.18
+    },
+    {
+      "t": 33.0,
+      "teal_pct": 16.67,
+      "teal_jump": 10.53,
+      "skull_jump": 5.34
+    },
+    {
+      "t": 34.4,
+      "teal_pct": 11.45,
+      "teal_jump": 0.32,
+      "skull_jump": 11.0
+    },
+    {
+      "t": 35.5,
+      "teal_pct": 10.3,
+      "teal_jump": 1.24,
+      "skull_jump": 0.7
+    },
+    {
+      "t": 37.0,
+      "teal_pct": 4.22,
+      "teal_jump": 0.0,
+      "skull_jump": 15.3
+    }
+  ],
+  "ace4_ascent_neon.mp4": [
+    {
+      "t": 3.2,
+      "teal_pct": 6.43,
+      "teal_jump": 6.42,
+      "skull_jump": 7.57
+    },
+    {
+      "t": 4.7,
+      "teal_pct": 17.76,
+      "teal_jump": 9.34,
+      "skull_jump": 6.25
+    },
+    {
+      "t": 5.7,
+      "teal_pct": 11.1,
+      "teal_jump": 3.77,
+      "skull_jump": 19.04
+    },
+    {
+      "t": 7.2,
+      "teal_pct": 18.2,
+      "teal_jump": 15.09,
+      "skull_jump": 7.66
+    },
+    {
+      "t": 12.9,
+      "teal_pct": 65.62,
+      "teal_jump": 38.59,
+      "skull_jump": 11.77
+    },
+    {
+      "t": 14.7,
+      "teal_pct": 29.88,
+      "teal_jump": 25.87,
+      "skull_jump": 47.18
+    },
+    {
+      "t": 18.8,
+      "teal_pct": 10.48,
+      "teal_jump": 10.47,
+      "skull_jump": 0.02
+    },
+    {
+      "t": 19.9,
+      "teal_pct": 12.09,
+      "teal_jump": 4.16,
+      "skull_jump": 14.68
+    },
+    {
+      "t": 21.0,
+      "teal_pct": 64.86,
+      "teal_jump": 44.03,
+      "skull_jump": 33.5
+    },
+    {
+      "t": 23.9,
+      "teal_pct": 18.54,
+      "teal_jump": 13.02,
+      "skull_jump": 5.37
+    },
+    {
+      "t": 26.4,
+      "teal_pct": 62.23,
+      "teal_jump": 57.64,
+      "skull_jump": 47.2
+    },
+    {
+      "t": 27.2,
+      "teal_pct": 89.74,
+      "teal_jump": 0.0,
+      "skull_jump": 8.26
+    },
+    {
+      "t": 28.4,
+      "teal_pct": 85.85,
+      "teal_jump": 0.0,
+      "skull_jump": 36.48
+    },
+    {
+      "t": 29.9,
+      "teal_pct": 59.05,
+      "teal_jump": 9.54,
+      "skull_jump": 3.25
+    },
+    {
+      "t": 30.8,
+      "teal_pct": 24.11,
+      "teal_jump": 17.15,
+      "skull_jump": 10.09
+    },
+    {
+      "t": 31.7,
+      "teal_pct": 23.89,
+      "teal_jump": 8.93,
+      "skull_jump": 0.38
+    },
+    {
+      "t": 33.7,
+      "teal_pct": 20.04,
+      "teal_jump": 10.61,
+      "skull_jump": 4.39
+    },
+    {
+      "t": 35.6,
+      "teal_pct": 23.12,
+      "teal_jump": 11.85,
+      "skull_jump": 13.98
+    },
+    {
+      "t": 37.3,
+      "teal_pct": 8.49,
+      "teal_jump": 0.0,
+      "skull_jump": 37.04
+    },
+    {
+      "t": 38.2,
+      "teal_pct": 8.92,
+      "teal_jump": 0.98,
+      "skull_jump": 35.36
+    },
+    {
+      "t": 40.0,
+      "teal_pct": 37.42,
+      "teal_jump": 33.86,
+      "skull_jump": 1.56
+    },
+    {
+      "t": 41.2,
+      "teal_pct": 5.39,
+      "teal_jump": 2.45,
+      "skull_jump": 7.41
+    },
+    {
+      "t": 42.1,
+      "teal_pct": 4.16,
+      "teal_jump": 0.44,
+      "skull_jump": 26.57
+    },
+    {
+      "t": 45.1,
+      "teal_pct": 3.79,
+      "teal_jump": 3.79,
+      "skull_jump": 1.96
+    },
+    {
+      "t": 46.5,
+      "teal_pct": 5.39,
+      "teal_jump": 5.39,
+      "skull_jump": 1.97
+    },
+    {
+      "t": 48.3,
+      "teal_pct": 7.01,
+      "teal_jump": 2.61,
+      "skull_jump": 61.97
+    },
+    {
+      "t": 50.6,
+      "teal_pct": 5.11,
+      "teal_jump": 0.0,
+      "skull_jump": 21.41
+    },
+    {
+      "t": 51.9,
+      "teal_pct": 4.75,
+      "teal_jump": 0.26,
+      "skull_jump": 36.14
+    },
+    {
+      "t": 52.8,
+      "teal_pct": 3.55,
+      "teal_jump": 0.0,
+      "skull_jump": 30.18
+    }
+  ],
+  "ace5_split_phantom.mp4": [
+    {
+      "t": 3.0,
+      "teal_pct": 10.43,
+      "teal_jump": 10.43,
+      "skull_jump": 6.57
+    },
+    {
+      "t": 4.6,
+      "teal_pct": 3.67,
+      "teal_jump": 0.01,
+      "skull_jump": 26.34
+    },
+    {
+      "t": 6.6,
+      "teal_pct": 3.81,
+      "teal_jump": 0.38,
+      "skull_jump": 20.25
+    },
+    {
+      "t": 13.2,
+      "teal_pct": 10.16,
+      "teal_jump": 10.16,
+      "skull_jump": 0.35
+    },
+    {
+      "t": 15.5,
+      "teal_pct": 3.81,
+      "teal_jump": 0.04,
+      "skull_jump": 20.77
+    },
+    {
+      "t": 16.5,
+      "teal_pct": 8.31,
+      "teal_jump": 4.57,
+      "skull_jump": 6.2
+    },
+    {
+      "t": 17.5,
+      "teal_pct": 8.92,
+      "teal_jump": 0.39,
+      "skull_jump": 9.77
+    },
+    {
+      "t": 18.5,
+      "teal_pct": 3.89,
+      "teal_jump": 0.0,
+      "skull_jump": 10.15
+    },
+    {
+      "t": 21.4,
+      "teal_pct": 6.63,
+      "teal_jump": 3.4,
+      "skull_jump": 6.65
+    },
+    {
+      "t": 22.2,
+      "teal_pct": 8.06,
+      "teal_jump": 4.55,
+      "skull_jump": 1.61
+    },
+    {
+      "t": 23.1,
+      "teal_pct": 3.9,
+      "teal_jump": 0.0,
+      "skull_jump": 34.42
+    },
+    {
+      "t": 24.0,
+      "teal_pct": 5.41,
+      "teal_jump": 0.22,
+      "skull_jump": 10.29
+    },
+    {
+      "t": 24.8,
+      "teal_pct": 6.99,
+      "teal_jump": 1.29,
+      "skull_jump": 1.12
+    },
+    {
+      "t": 29.1,
+      "teal_pct": 5.33,
+      "teal_jump": 3.78,
+      "skull_jump": 5.07
+    },
+    {
+      "t": 30.9,
+      "teal_pct": 3.52,
+      "teal_jump": 0.0,
+      "skull_jump": 13.6
+    },
+    {
+      "t": 33.3,
+      "teal_pct": 3.36,
+      "teal_jump": 0.0,
+      "skull_jump": 25.66
+    }
+  ],
+  "ace6_split_sheriff.mp4": [
+    {
+      "t": 2.9,
+      "teal_pct": 10.91,
+      "teal_jump": 10.91,
+      "skull_jump": 7.94
+    },
+    {
+      "t": 4.8,
+      "teal_pct": 4.6,
+      "teal_jump": 0.0,
+      "skull_jump": 19.2
+    },
+    {
+      "t": 6.5,
+      "teal_pct": 5.18,
+      "teal_jump": 0.01,
+      "skull_jump": 32.32
+    },
+    {
+      "t": 7.6,
+      "teal_pct": 4.45,
+      "teal_jump": 0.0,
+      "skull_jump": 19.22
+    },
+    {
+      "t": 10.4,
+      "teal_pct": 11.57,
+      "teal_jump": 11.57,
+      "skull_jump": 10.12
+    },
+    {
+      "t": 12.0,
+      "teal_pct": 4.09,
+      "teal_jump": 0.12,
+      "skull_jump": 18.55
+    },
+    {
+      "t": 13.2,
+      "teal_pct": 4.13,
+      "teal_jump": 0.04,
+      "skull_jump": 20.29
+    },
+    {
+      "t": 14.5,
+      "teal_pct": 4.16,
+      "teal_jump": 0.0,
+      "skull_jump": 39.29
+    },
+    {
+      "t": 17.9,
+      "teal_pct": 4.57,
+      "teal_jump": 4.57,
+      "skull_jump": 21.75
+    },
+    {
+      "t": 20.8,
+      "teal_pct": 24.44,
+      "teal_jump": 13.17,
+      "skull_jump": 57.57
+    },
+    {
+      "t": 21.6,
+      "teal_pct": 9.25,
+      "teal_jump": 0.0,
+      "skull_jump": 37.83
+    },
+    {
+      "t": 23.1,
+      "teal_pct": 16.22,
+      "teal_jump": 11.49,
+      "skull_jump": 13.99
+    },
+    {
+      "t": 25.3,
+      "teal_pct": 7.6,
+      "teal_jump": 3.26,
+      "skull_jump": 12.76
+    },
+    {
+      "t": 26.9,
+      "teal_pct": 4.75,
+      "teal_jump": 0.0,
+      "skull_jump": 35.25
+    }
+  ]
+}
