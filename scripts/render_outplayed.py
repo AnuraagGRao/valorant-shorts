@@ -125,6 +125,34 @@ MATCH_OVERRIDES = {
         "outName": "op_m39_omen_abyss_24k_16x9.mp4",
         "keiVibe": "throwback_vault",
     },
+    "M09_SUNSET24": {
+        "hookTitle": "6K ACE & 24 KILLS ON SUNSET — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Spike.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m09b_hush_sunset_24k_16x9.mp4",
+        "keiVibe": "hype_ace",
+    },
+    "M11_CORRODE25": {
+        "hookTitle": "25 KILLS & 2 CLUTCHES ON CORRODE — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Queima.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m11b_hush_corrode_25k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+    },
+    "M14_BIND26": {
+        "hookTitle": "26 KILLS ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/Full_Throttle_Logic.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m14_hush_bind_26k_16x9.mp4",
+        "keiVibe": "chill_zen",
+    },
+    "M40_RAZE20": {
+        "hookTitle": "65% HS RAZE ON ABYSS — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Quente.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m40_raze_abyss_20k_16x9.mp4",
+        "keiVibe": "throwback_vault",
+    },
 }
 
 

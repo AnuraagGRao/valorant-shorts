@@ -86,14 +86,26 @@ BATCH_6 = [
 ]
 
 
+BATCH_7 = [
+    ("M10", 17, "b7_m10_c17", "3K ON LOTUS... THEN KARMA",    "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M31", 3,  "b7_m31_c03", "42K GAME: 3K THEN DEATH",      "music/Asfalto_Queima.mp3"),
+    ("M31", 26, "b7_m31_c26", "42-KILL LOTUS: HUSH 3K",       "music/Velocity_Spike.mp3"),
+    ("M15", 12, "b7_m15_c12", "34K GAME: 3K THEN KARMA",      "music/Full_Throttle_Logic.mp3"),
+    ("M35", 18, "b7_m35_c18", "HUSH 3K ON SUNSET",            "music/Asfalto_Quente.mp3"),
+    ("M11", 17, "b7_m11_c17", "HUSH 3K ON CORRODE",           "music/Before_the_Match.mp3"),
+    ("M41", 15, "b7_m41_c15", "29-KILL HAVEN: HUSH 3K",       "music/Velocity_Spike.mp3"),
+    ("M12", 7,  "b7_m12_c07", "28K BIND: 3K THEN KARMA",      "music/Full_Throttle_Logic.mp3"),
+]
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6"], default="1")
+    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7"], default="1")
     parser.add_argument("--skip-existing-prep", action="store_true", help="Reuse clips whose .mp4, _mix.wav, and _props.json already exist")
     parser.add_argument("--skip-existing-render", action="store_true", help="Skip Remotion render if output MP4 already exists (>2MB)")
     args = parser.parse_args()
-    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6}
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7}
     jobs = batches[args.batch]
 
     t_all = time.time()

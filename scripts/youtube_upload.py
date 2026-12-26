@@ -831,6 +831,65 @@ EWV2_BATCH_6 = [
     },
 ]
 
+EWV2_BATCH_7 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b7_m10_c17_9x16.mp4",
+        "title": "606 DAMAGE 3K ON LOTUS... THEN KARMA 💀 #shorts #valorant",
+        "description": "Hush 3K (119+156+156+175 damage) on Lotus before getting traded mid-defuse (DEC 26, 2026). #valorant #shorts #hush #lotus #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "3k", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b7_m31_c03_9x16.mp4",
+        "title": "42K GAME: 3K THEN INSTANT DEATH (Censored) 💀 #shorts #valorant",
+        "description": "Hush 3K into karma during the 42-kill Lotus match with auto-censored reaction (DEC 25, 2026). #valorant #shorts #hush #lotus #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "3k", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b7_m31_c26_9x16.mp4",
+        "title": "42-KILL LOTUS: HUSH 3K 🎯 #shorts #valorant",
+        "description": "Hush 3K burst through utility during the 42-kill Lotus game (DEC 25, 2026). #valorant #shorts #hush #lotus #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b7_m15_c12_9x16.mp4",
+        "title": "554 DAMAGE 3K ON SUNSET... THEN KARMA 😅 #shorts #valorant",
+        "description": "Hush 3K (80+160+160+154 damage) during the 34-kill Sunset win (DEC 26, 2026). #valorant #shorts #hush #sunset #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "sunset", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b7_m35_c18_9x16.mp4",
+        "title": "HUSH 3K ON SUNSET 🔥 #shorts #valorant",
+        "description": "Clean Hush 3K hold on Sunset (DEC 24, 2026). #valorant #shorts #hush #sunset #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "sunset", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b7_m11_c17_9x16.mp4",
+        "title": "HUSH 3K ON CORRODE (Spike Carrier Down) 🎯 #shorts #valorant",
+        "description": "Hush 3K stopping the spike carrier on Corrode (DEC 26, 2026). #valorant #shorts #hush #corrode #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "corrode", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b7_m41_c15_9x16.mp4",
+        "title": "29-KILL HAVEN: HUSH 3K ⚡ #shorts #valorant",
+        "description": "Hush 3K burst on Haven during the 29/17/7 match (DEC 25, 2026). #valorant #shorts #hush #haven #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "haven", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b7_m12_c07_9x16.mp4",
+        "title": "THRIFTY 561 DMG 3K... THEN LAUGHED IT OFF 😂 #shorts #valorant",
+        "description": "Thrifty 3K (195+156+210 damage) on Bind during the 28-kill victory (DEC 26, 2026). #valorant #shorts #hush #bind #thrifty #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "bind", "thrifty", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
 OUTPLAYED_BATCH_3 = [
     {
         "file": OUTPUT_SHORTS_DIR / "op_m03b_hush_bind_39k_16x9.mp4",
@@ -944,6 +1003,57 @@ OUTPLAYED_BATCH_5 = [
             "#valorant #omen #abyss #valorantclutch #valorantclips #radicalzmad"
         ),
         "tags": ["valorant", "omen", "abyss", "clutch", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+OUTPLAYED_BATCH_6 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m09b_hush_sunset_24k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m09b_sunset_24k.jpg",
+        "title": "6K ACE & 24 KILLS ON SUNSET — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a 24/16/8 Hush game on Sunset (2026-12-26, 46% HS, 3 multi-kill bursts — featuring the 6K Ace in 13.8s!) "
+            "with live reactive Kei mascot overlay. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #sunset #6kace #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "sunset", "6k ace", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m11b_hush_corrode_25k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m11b_corrode_25k.jpg",
+        "title": "25 KILLS & 2 CLUTCHES ON CORRODE — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a scrappy 25/18/4 Hush game on Corrode (2026-12-26, 2 clutches, 2 multi-kill bursts) "
+            "with live reactive Kei mascot overlay. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #corrode #valorantclutch #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "corrode", "clutch", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m14_hush_bind_26k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m14_bind_26k.jpg",
+        "title": "26 KILLS & 4 MULTI-KILLS ON BIND — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a 26/18/3 Hush game on Bind (2026-12-26, 4 multi-kill bursts) "
+            "with live reactive Kei mascot overlay. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #bind #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "bind", "26 kills", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m40_raze_abyss_20k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m40_raze_abyss_20k.jpg",
+        "title": "65% HS RAZE ON ABYSS — WIN OR LOSE? // Full Match Recap",
+        "description": (
+            "Full-match recap of a 20/13/4 Raze game on Abyss (2026-12-25, insane 65% HS, extended ledge-fall death context) "
+            "with live reactive Kei mascot overlay. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #raze #abyss #65hs #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "raze", "abyss", "headshot", "full match recap", "valorant highlights", "radicalzmad"],
         "is_short": False,
     },
 ]
@@ -1106,9 +1216,11 @@ def main():
     parser.add_argument("--batch-ewv2-b4", action="store_true", help="Upload 8 Eggwick v2 Batch 4 Shorts (new Dec 23-24 games)")
     parser.add_argument("--batch-ewv2-b5", action="store_true", help="Upload 8 Eggwick v2 Batch 5 Shorts (incl. 6K Ace on Sunset)")
     parser.add_argument("--batch-ewv2-b6", action="store_true", help="Upload 8 Eggwick v2 Batch 6 Shorts (Skye/Omen 3Ks + 0.3s double HS)")
+    parser.add_argument("--batch-ewv2-b7", action="store_true", help="Upload 8 Eggwick v2 Batch 7 Shorts (Thrifty 561 dmg + 606 dmg + censored 3K)")
     parser.add_argument("--batch-op3", action="store_true", help="Upload 2 new Outplayed 16:9 Recaps (M03 Bind 39K + M24 Corrode 33K) w/ thumbnails")
     parser.add_argument("--batch-op4", action="store_true", help="Upload 3 new Outplayed 16:9 Recaps (M31 Lotus 42K, M15 Sunset 34K, M32 Sunset 21/5) w/ thumbnails")
     parser.add_argument("--batch-op5", action="store_true", help="Upload 4 new Outplayed 16:9 Recaps (M41 Haven 29K, M12 Bind 28K, M08b Corrode 27K, M39 Omen Abyss 24K) w/ thumbnails")
+    parser.add_argument("--batch-op6", action="store_true", help="Upload 4 new Outplayed 16:9 Recaps (M09b Sunset 6K Ace, M11b Corrode 25K, M14 Bind 26K, M40 Raze Abyss 65% HS) w/ thumbnails")
     parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
     parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
     parser.add_argument("--video-id", type=str, default=None, help="Existing YouTube video ID to update or set --thumbnail on")
@@ -1180,7 +1292,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -1194,12 +1306,14 @@ def main():
             else OUTPLAYED_BATCH_3 if args.batch_op3
             else OUTPLAYED_BATCH_4 if args.batch_op4
             else OUTPLAYED_BATCH_5 if args.batch_op5
+            else OUTPLAYED_BATCH_6 if args.batch_op6
             else EWV2_M03_BATCH if args.batch_ewv2
             else EWV2_BATCH_2 if args.batch_ewv2_b2
             else EWV2_BATCH_3 if args.batch_ewv2_b3
             else EWV2_BATCH_4 if args.batch_ewv2_b4
             else EWV2_BATCH_5 if args.batch_ewv2_b5
-            else EWV2_BATCH_6
+            else EWV2_BATCH_6 if args.batch_ewv2_b6
+            else EWV2_BATCH_7
         )
         for item in batch:
             res = upload_video(
