@@ -97,6 +97,34 @@ MATCH_OVERRIDES = {
         "outName": "op_m32_hush_sunset_21k_16x9.mp4",
         "keiVibe": "chill_zen",
     },
+    "M41_HAVEN29": {
+        "hookTitle": "29 KILLS ON HAVEN — WIN OR LOSE?",
+        "bgmFile": "music/Full_Throttle_Logic.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m41_hush_haven_29k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+    },
+    "M12_BIND28": {
+        "hookTitle": "28 KILLS & 54% HS ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Spike.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m12_hush_bind_28k_16x9.mp4",
+        "keiVibe": "hype_ace",
+    },
+    "M08_CORRODE27": {
+        "hookTitle": "59% HS & 27 KILLS ON CORRODE — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Quente.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m08b_hush_corrode_27k_16x9.mp4",
+        "keiVibe": "chill_zen",
+    },
+    "M39_ABYSS24": {
+        "hookTitle": "3 CLUTCHES & 58% HS — WIN OR LOSE?",
+        "bgmFile": "music/Before_the_Match.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m39_omen_abyss_24k_16x9.mp4",
+        "keiVibe": "throwback_vault",
+    },
 }
 
 

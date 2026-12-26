@@ -74,12 +74,26 @@ BATCH_5 = [
 ]
 
 
+BATCH_6 = [
+    ("M11", 8,  "b6_m11_c08", "3K IN 7.8s ON CORRODE",        "music/Velocity_Spike.mp3"),
+    ("M41", 21, "b6_m41_c21", "3K IN 7.8s ON HAVEN",          "music/Asfalto_Queima.mp3"),
+    ("M33", 15, "b6_m33_c15", "3K ON HAVEN... THEN KARMA",    "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M38", 19, "b6_m38_c19", "SKYE 3K ON HAVEN",             "music/Full_Throttle_Logic.mp3"),
+    ("M39", 16, "b6_m39_c16", "OMEN 3K ON ABYSS",             "music/Asfalto_Quente.mp3"),
+    ("M09", 22, "b6_m09_c22", "0.3s INSTANT DOUBLE",          "music/Velocity_Spike.mp3"),
+    ("M15", 14, "b6_m15_c14", "0.8s DOUBLE ON SUNSET",        "music/Before_the_Match.mp3"),
+    ("M15", 29, "b6_m15_c29", "1.0s DOUBLE ON SUNSET",        "music/Full_Throttle_Logic.mp3"),
+]
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5"], default="1")
+    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6"], default="1")
+    parser.add_argument("--skip-existing-prep", action="store_true", help="Reuse clips whose .mp4, _mix.wav, and _props.json already exist")
+    parser.add_argument("--skip-existing-render", action="store_true", help="Skip Remotion render if output MP4 already exists (>2MB)")
     args = parser.parse_args()
-    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5}
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6}
     jobs = batches[args.batch]
 
     t_all = time.time()
@@ -87,8 +101,9 @@ def main():
     prepared = []
     for match, idx, tag, badge, bgm in jobs:
         props_p = CLIPS_DIR / f"ewv2_{tag}_props.json"
-        if tag == "m03_c00" and props_p.exists() and (CLIPS_DIR / f"ewv2_{tag}.mp4").exists() and (CLIPS_DIR / f"ewv2_{tag}_mix.wav").exists():
-            print(f"[REUSE_PROPS] {tag} (only re-rendering with 196px Killfeed PIP)", flush=True)
+        has_prep = props_p.exists() and (CLIPS_DIR / f"ewv2_{tag}.mp4").exists() and (CLIPS_DIR / f"ewv2_{tag}_mix.wav").exists()
+        if (tag == "m03_c00" or args.skip_existing_prep) and has_prep:
+            print(f"[REUSE_PROPS] {tag}", flush=True)
         else:
             print(f"\n[PREP] {match} clip[{idx}] -> {tag}", flush=True)
             res = subprocess.run([
@@ -125,6 +140,10 @@ def main():
         props = json.loads(props_p.read_text(encoding="utf-8"))
         dur = float(props["durationSec"])
         out_p = OUT_DIR / f"ewv2_{tag}_9x16.mp4"
+        if args.skip_existing_render and out_p.exists() and out_p.stat().st_size > 2 * 1024 * 1024:
+            print(f"[SKIP_RENDERED] {out_p.name} ({out_p.stat().st_size / (1024*1024):.1f} MB)", flush=True)
+            ok += 1
+            continue
         t0 = time.time()
         print(f"[RENDER_START] {tag} ({dur:.2f}s) -> {out_p.name}", flush=True)
         r = subprocess.run([
