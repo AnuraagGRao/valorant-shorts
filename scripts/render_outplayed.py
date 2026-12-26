@@ -76,6 +76,27 @@ MATCH_OVERRIDES = {
         "outName": "op_m24_hush_corrode_33k_16x9.mp4",
         "keiVibe": "tilt_chaos",
     },
+    "M31_LOTUS42": {
+        "hookTitle": "42 KILLS ON LOTUS — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Spike.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m31_hush_lotus_42k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+    },
+    "M15_SUNSET34": {
+        "hookTitle": "34 KILLS ON SUNSET — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Queima.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m15_hush_sunset_34k_16x9.mp4",
+        "keiVibe": "hype_ace",
+    },
+    "M32_SUNSET21": {
+        "hookTitle": "21/5 & 57% HS — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Quente.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m32_hush_sunset_21k_16x9.mp4",
+        "keiVibe": "chill_zen",
+    },
 }
 
 

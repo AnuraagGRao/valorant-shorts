@@ -713,6 +713,65 @@ EWV2_BATCH_4 = [
     },
 ]
 
+EWV2_BATCH_5 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b5_m09_c19_9x16.mp4",
+        "title": "6K ACE IN 13.8 SECONDS AT 19 HP 👑 #shorts #valorant",
+        "description": "Legit 6-kill (VI) Hush Ace in 13.8s surviving on 19 HP on Sunset (DEC 26, 2026). #valorant #shorts #hush #sunset #6k #ace #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "sunset", "6k ace", "valorant ace", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b5_m08_c25_9x16.mp4",
+        "title": "4K IN 9.8s AT 15 HP ON CORRODE 🔥 #shorts #valorant",
+        "description": "15 HP Hush 4K round win in 9.8s on Corrode (DEC 25, 2026). #valorant #shorts #hush #corrode #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "corrode", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b5_m11_c15_9x16.mp4",
+        "title": "HUSH 4K ROUND WIN ON CORRODE 🎯 #shorts #valorant",
+        "description": "Clean Hush 4K round win on Corrode (DEC 26, 2026). #valorant #shorts #hush #corrode #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "corrode", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b5_m08_c06_9x16.mp4",
+        "title": "HUSH 4K HOLD ON CORRODE ⚡ #shorts #valorant",
+        "description": "Hush 4K hold on Corrode with Hinglish auto-censored comms (DEC 25, 2026). #valorant #shorts #hush #corrode #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "corrode", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b5_m11_c03_9x16.mp4",
+        "title": "4K SWEEP ON CORRODE 🏆 #shorts #valorant",
+        "description": "Hush 4K sweep round win on Corrode (DEC 26, 2026). #valorant #shorts #hush #corrode #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "corrode", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b5_m10_c11_9x16.mp4",
+        "title": "4K ON LOTUS... THEN CHAMBER OP KARMA 💀 #shorts #valorant",
+        "description": "280+200+160+200 Hush 4K on Lotus ending in instant Chamber Operator karma (DEC 26, 2026). #valorant #shorts #hush #lotus #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "4k", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b5_m15_c04_9x16.mp4",
+        "title": "3K IN 4.5s ON SUNSET ⚡ #shorts #valorant",
+        "description": "Fast 4.5s Hush 3K round win during the 34-kill Sunset game (DEC 26, 2026). #valorant #shorts #hush #sunset #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "sunset", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b5_m32_c08_9x16.mp4",
+        "title": "3K IN 5.6s ON SUNSET (21/5 Game) 🎯 #shorts #valorant",
+        "description": "Clean 5.6s Hush 3K from the 21/5/1 (57% HS) Sunset win (DEC 25, 2026). #valorant #shorts #hush #sunset #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "sunset", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
 OUTPLAYED_BATCH_3 = [
     {
         "file": OUTPUT_SHORTS_DIR / "op_m03b_hush_bind_39k_16x9.mp4",
@@ -736,6 +795,45 @@ OUTPLAYED_BATCH_3 = [
             "#valorant #hush #corrode #valorantclips #radicalzmad"
         ),
         "tags": ["valorant", "hush", "corrode", "33 kills", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+OUTPLAYED_BATCH_4 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m31_hush_lotus_42k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m31_lotus_42k.jpg",
+        "title": "42 KILLS & 2 CLUTCHES ON LOTUS — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of an insane 42/21/7 Hush game on Lotus (2026-12-25, 20 HS, 2 clutches, 7 multi-kill bursts) "
+            "with live reactive Kei mascot overlay and extended death context. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #lotus #42kills #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "lotus", "42 kills", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m15_hush_sunset_34k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m15_sunset_34k.jpg",
+        "title": "34 KILLS & 8 MULTI-KILLS ON SUNSET — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a massive 34/20/11 Hush game on Sunset (2026-12-26, 53% HS, 8 multi-kill bursts) "
+            "with live reactive Kei mascot overlay and extended death context. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #sunset #34kills #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "sunset", "34 kills", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m32_hush_sunset_21k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m32_sunset_21k.jpg",
+        "title": "21/5 (4.2 KD) & 57% HS ON SUNSET — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a surgical 21/5/1 Hush game on Sunset (2026-12-25, 57% HS, 1 clutch) "
+            "with live reactive Kei mascot overlay. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #sunset #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "sunset", "valorant highlights", "full match recap", "radicalzmad"],
         "is_short": False,
     },
 ]
@@ -896,7 +994,9 @@ def main():
     parser.add_argument("--batch-ewv2-b2", action="store_true", help="Upload 6 Eggwick v2 Batch 2 Shorts")
     parser.add_argument("--batch-ewv2-b3", action="store_true", help="Upload 8 Eggwick v2 Batch 3 Shorts")
     parser.add_argument("--batch-ewv2-b4", action="store_true", help="Upload 8 Eggwick v2 Batch 4 Shorts (new Dec 23-24 games)")
+    parser.add_argument("--batch-ewv2-b5", action="store_true", help="Upload 8 Eggwick v2 Batch 5 Shorts (incl. 6K Ace on Sunset)")
     parser.add_argument("--batch-op3", action="store_true", help="Upload 2 new Outplayed 16:9 Recaps (M03 Bind 39K + M24 Corrode 33K) w/ thumbnails")
+    parser.add_argument("--batch-op4", action="store_true", help="Upload 3 new Outplayed 16:9 Recaps (M31 Lotus 42K, M15 Sunset 34K, M32 Sunset 21/5) w/ thumbnails")
     parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
     parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
     parser.add_argument("--video-id", type=str, default=None, help="Existing YouTube video ID to update or set --thumbnail on")
@@ -968,7 +1068,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -980,10 +1080,12 @@ def main():
             else OUTPLAYED_BATCH_1 if args.batch_op1
             else OUTPLAYED_BATCH_2 if args.batch_op2
             else OUTPLAYED_BATCH_3 if args.batch_op3
+            else OUTPLAYED_BATCH_4 if args.batch_op4
             else EWV2_M03_BATCH if args.batch_ewv2
             else EWV2_BATCH_2 if args.batch_ewv2_b2
             else EWV2_BATCH_3 if args.batch_ewv2_b3
-            else EWV2_BATCH_4
+            else EWV2_BATCH_4 if args.batch_ewv2_b4
+            else EWV2_BATCH_5
         )
         for item in batch:
             res = upload_video(

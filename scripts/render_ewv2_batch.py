@@ -62,12 +62,24 @@ BATCH_4 = [
 ]
 
 
+BATCH_5 = [
+    ("M09", 19, "b5_m09_c19", "6K ACE IN 13.8s ON SUNSET",    "music/Velocity_Spike.mp3"),
+    ("M08", 25, "b5_m08_c25", "4K IN 9.8s ON CORRODE",        "music/Asfalto_Queima.mp3"),
+    ("M11", 15, "b5_m11_c15", "HUSH 4K ON CORRODE",           "music/Full_Throttle_Logic.mp3"),
+    ("M08", 6,  "b5_m08_c06", "HUSH 4K HOLD ON CORRODE",      "music/Asfalto_Quente.mp3"),
+    ("M11", 3,  "b5_m11_c03", "4K SWEEP ON CORRODE",          "music/Before_the_Match.mp3"),
+    ("M10", 11, "b5_m10_c11", "4K ON LOTUS... THEN KARMA",    "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M15", 4,  "b5_m15_c04", "3K IN 4.5s ON SUNSET",         "music/Velocity_Spike.mp3"),
+    ("M32", 8,  "b5_m32_c08", "3K IN 5.6s ON SUNSET",         "music/Full_Throttle_Logic.mp3"),
+]
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", choices=["1", "2", "3", "4"], default="1")
+    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5"], default="1")
     args = parser.parse_args()
-    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4}
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5}
     jobs = batches[args.batch]
 
     t_all = time.time()
