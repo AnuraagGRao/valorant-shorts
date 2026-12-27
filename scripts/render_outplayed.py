@@ -153,6 +153,14 @@ MATCH_OVERRIDES = {
         "outName": "op_m40_raze_abyss_20k_16x9.mp4",
         "keiVibe": "throwback_vault",
     },
+    "M30_LOTUS38": {
+        "hookTitle": "38 KILLS & 58% HS ON LOTUS — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Spike.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m30_hush_lotus_38k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w2",
+    },
 }
 
 
@@ -189,6 +197,8 @@ def render_match(tag: str):
     props["bgmVolume"] = ov.get("bgmVolume", 0.08)
     if "keiVibe" in ov:
         props["keiVibe"] = ov["keiVibe"]
+    if "keiOutfitPack" in ov:
+        props["keiOutfitPack"] = ov["keiOutfitPack"]
 
     props_tmp = CLIPS_DIR / f"props_{tag}.json"
     props_tmp.write_text(json.dumps(props), encoding="utf-8")

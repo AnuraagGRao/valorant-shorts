@@ -1117,6 +1117,21 @@ OUTPLAYED_BATCH_6 = [
     },
 ]
 
+OUTPLAYED_BATCH_7 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m30_hush_lotus_38k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m30_lotus_38k_w2.jpg",
+        "title": "38 KILLS & 58% HS ON LOTUS — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a monster 38/12/9 Hush game on Lotus (2026-12-27, 22 HS / 58% HS) "
+            "debuting Week 2 Cyber-Neon Kei mascot overlay + dual EN/HI censor pass. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #lotus #38kills #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "lotus", "38 kills", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
 
 def locate_client_secret(explicit_path: str | None) -> Path:
     if explicit_path:
@@ -1281,6 +1296,7 @@ def main():
     parser.add_argument("--batch-op4", action="store_true", help="Upload 3 new Outplayed 16:9 Recaps (M31 Lotus 42K, M15 Sunset 34K, M32 Sunset 21/5) w/ thumbnails")
     parser.add_argument("--batch-op5", action="store_true", help="Upload 4 new Outplayed 16:9 Recaps (M41 Haven 29K, M12 Bind 28K, M08b Corrode 27K, M39 Omen Abyss 24K) w/ thumbnails")
     parser.add_argument("--batch-op6", action="store_true", help="Upload 4 new Outplayed 16:9 Recaps (M09b Sunset 6K Ace, M11b Corrode 25K, M14 Bind 26K, M40 Raze Abyss 65% HS) w/ thumbnails")
+    parser.add_argument("--batch-op7", action="store_true", help="Upload OP7 M30 Lotus 38K w/ Week 2 Kei mascot + censor pass")
     parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
     parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
     parser.add_argument("--video-id", type=str, default=None, help="Existing YouTube video ID to update or set --thumbnail on")
@@ -1352,7 +1368,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -1367,6 +1383,7 @@ def main():
             else OUTPLAYED_BATCH_4 if args.batch_op4
             else OUTPLAYED_BATCH_5 if args.batch_op5
             else OUTPLAYED_BATCH_6 if args.batch_op6
+            else OUTPLAYED_BATCH_7 if args.batch_op7
             else EWV2_M03_BATCH if args.batch_ewv2
             else EWV2_BATCH_2 if args.batch_ewv2_b2
             else EWV2_BATCH_3 if args.batch_ewv2_b3

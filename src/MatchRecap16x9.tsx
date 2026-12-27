@@ -10,7 +10,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { KeiMascotOverlay, type KeiVibe } from "./components/KeiMascotOverlay";
+import { KeiMascotOverlay, type KeiOutfitPack, type KeiVibe } from "./components/KeiMascotOverlay";
 
 export interface MatchEvent {
   t: number;
@@ -52,6 +52,7 @@ export interface MatchRecapProps {
   bgmVolume?: number;
   keiOverlay?: boolean;
   keiVibe?: KeiVibe;
+  keiOutfitPack?: KeiOutfitPack;
 }
 
 export const MatchRecap16x9: React.FC<Record<string, unknown>> = (rawProps) => {
@@ -71,6 +72,7 @@ export const MatchRecap16x9: React.FC<Record<string, unknown>> = (rawProps) => {
     bgmVolume = 0.08,
     keiOverlay = true,
     keiVibe = "hype_ace",
+    keiOutfitPack = "w1",
   } = rawProps as unknown as MatchRecapProps;
 
   const frame = useCurrentFrame();
@@ -374,6 +376,7 @@ export const MatchRecap16x9: React.FC<Record<string, unknown>> = (rawProps) => {
       {!isOutro && keiOverlay && (
         <KeiMascotOverlay
           vibe={keiVibe}
+          outfitPack={keiOutfitPack}
           killDt={keiKill ? t - keiKill.t : undefined}
           deathDt={keiDeath ? t - keiDeath.t : undefined}
           burstLabel={activeBurst?.label}
