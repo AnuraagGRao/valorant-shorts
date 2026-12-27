@@ -10,27 +10,41 @@
   "default_whisper_model": "base",
   "mixed_audio_duck_db": -45,
   "blocklist_words": [
-    "fuck", "fucking", "fucked", "fucker", "motherfucker", "mf",
-    "shit", "shitty", "bullshit",
-    "bitch", "bitches", "bitching",
-    "asshole", "bastard", "dick", "dickhead", "cock", "pussy",
-    "cunt", "whore", "slut", "retard", "retarded",
-    "madarchod", "madarchode", "maderchod", "bhenchod", "bhenchode", "behenchod", "behenchode",
-    "chode", "chod", "bc", "mc", "chutiya", "chutiye",
-    "bhosdike", "bsdk", "gandu", "harami", "kamina", "randi", "lodu", "lauda", "lavde", "lawde",
-    "मादरचोद", "बहनचोद", "भेनचोद", "चूतिया", "चूतिये", "भोसड़ीके", "भोसडीके", "भोसड़ी",
-    "गांडू", "गांड", "लौड़े", "लौडे", "लवड़े", "लवडे", "रंडी", "हरामी", "कमीना", "फक", "शिट", "बिच"
+    "fuck", "fucking", "fucked", "fucker", "fuckers", "motherfucker", "motherfuckers", "motherfucking",
+    "fck", "fuk", "fuking", "mf", "mfer", "wtf", "stfu",
+    "shit", "shitty", "shitting", "shitter", "bullshit", "dipshit", "horseshit", "apeshit",
+    "bitch", "bitches", "bitching", "bitchy", "sonofabitch",
+    "asshole", "assholes", "dumbass", "jackass", "smartass", "fatass",
+    "bastard", "bastards", "dick", "dicks", "dickhead", "cock", "cocks", "cocksucker",
+    "pussy", "cunt", "cunts", "whore", "slut", "prick", "twat", "wanker", "bollocks",
+    "retard", "retarded", "fag", "faggot", "nigga", "niggas", "nigger",
+    "madarchod", "madarchode", "madarchodd", "maderchod", "maderchode", "mc", "mkc", "mkb",
+    "bhenchod", "bhenchode", "behenchod", "behenchode", "benchod", "benchode", "bhainchod", "bainchod", "bc", "bkl", "tmkc", "tmkb",
+    "chutiya", "chutiye", "chutia", "chutiyaap", "chutiyapa", "chut", "choot", "chooth", "chutad", "chutmarike",
+    "bhosdike", "bhosdi", "bhosda", "bhosad", "bsdk",
+    "gandu", "gaandu", "gaand", "gand", "gandmara", "gandfat",
+    "harami", "haramkhor", "haramjada", "haramzade", "kamina", "kamine", "kaminey",
+    "kutta", "kutte", "kutti", "kuttiya", "suar", "saala", "saale", "sala", "sale",
+    "randi", "randwa", "chinal", "bhadwa", "bhadwe", "bhadva", "dalal",
+    "lodu", "lauda", "laude", "lavda", "lavde", "lawda", "lawde", "lund", "loda", "lode",
+    "jhantu", "jhat", "jhaat", "jhaatu", "chodu", "chod", "chode", "chodna", "chodne", "chudai", "tatti", "tatte",
+    "मादरचोद", "मदरचोद", "बहनचोद", "भेनचोद", "बेनचोद", "चूतिया", "चूतिये", "चूत", "भोसड़ीके", "भोसडीके", "भोसड़ी", "भोसड़ा", "भोसडा",
+    "गांडू", "गांड", "लौड़े", "लौडे", "लवड़े", "लवडे", "लुंड", "लंड", "लोड़े", "लोडे", "लोदू", "रंडी", "रंडवा",
+    "हरामी", "हरामखोर", "हरामजादा", "कमीना", "कमीने", "कुत्ता", "कुत्ते", "कुत्ती", "सुअर", "भड़वा", "भड़वे", "झांटू", "झांट", "टट्टी", "चोद", "चोदू",
+    "फक", "फकिंग", "फक्ड", "मदरफकर", "शिट", "बुलशिट", "बिच", "एसहोल", "बास्टर्ड", "डिक", "पुसी", "कंट"
   ],
   "blocklist_substrings_hi": [
-    "मादर", "बहनचो", "भेनचो", "चूति", "भोसड़", "भोसड", "गांड", "लौड़", "लौड", "लवड़", "लवड", "रंडी", "हरामी"
+    "मादर", "मदरचो", "बहनचो", "भेनचो", "बेनचो", "चूति", "चोद", "चूद",
+    "भोसड़", "भोसड", "भोसद", "गांड", "लौड़", "लौड", "लवड़", "लवड", "लुंड", "लंड", "लोदू",
+    "रंडी", "रंडवा", "हरामी", "हरामखो", "हरामजा", "भड़व", "भडव", "झांट", "झाँट", "चिनल"
   ],
   "blocklist_phrases": [
-    ["mother", "chode"], ["mother", "chod"],
+    ["mother", "chode"], ["mother", "chod"], ["mother", "fucker"], ["mother", "fuckers"], ["mother", "fucking"], ["mother", "fuck"],
     ["sister", "chode"], ["sister", "chod"],
-    ["madar", "chod"], ["madar", "chode"],
-    ["bhen", "chod"], ["bhen", "chode"],
-    ["behen", "chod"], ["behen", "chode"],
-    ["mother", "fucker"], ["mother", "fuckers"],
-    ["bull", "shit"], ["ass", "hole"], ["dick", "head"]
+    ["madar", "chod"], ["madar", "chode"], ["mader", "chod"],
+    ["bhen", "chod"], ["bhen", "chode"], ["behen", "chod"], ["behen", "chode"], ["ben", "chod"], ["ben", "chode"], ["ban", "chod"], ["been", "chod"],
+    ["bhosdi", "ke"], ["bhosda", "ke"], ["boss", "dk"], ["chut", "iya"], ["choot", "iya"],
+    ["teri", "ma"], ["teri", "maa"], ["behen", "ke"], ["bhen", "ke"],
+    ["bull", "shit"], ["ass", "hole"], ["ass", "holes"], ["dick", "head"], ["dumb", "ass"], ["jack", "ass"], ["son", "bitch"]
   ]
 }
