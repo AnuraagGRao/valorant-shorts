@@ -890,6 +890,65 @@ EWV2_BATCH_7 = [
     },
 ]
 
+EWV2_BATCH_8 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b8_m34_c06_9x16.mp4",
+        "title": "4K IN 13.0s ON HAVEN 🔥 #shorts #valorant",
+        "description": "Hush 4K burst in 13.0s on Haven (DEC 27, 2026). Watch till the end! #valorant #shorts #hush #haven #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "haven", "4k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b8_m30_c31_9x16.mp4",
+        "title": "38-KILL LOTUS: HUSH 4K 👑 #shorts #valorant",
+        "description": "Hush 4K during a massive 38/12/9 Lotus victory (DEC 27, 2026). Full 38K match linked below! #valorant #shorts #hush #lotus #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "4k", "38 kills", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b8_m33_c04_9x16.mp4",
+        "title": "4K ON SUMMIT... THEN INSTANT KARMA 💀 #shorts #valorant",
+        "description": "Hush 4K on Summit followed by instant karma (DEC 27, 2026). #valorant #shorts #hush #summit #4k #valorantfunny #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "summit", "4k", "valorant funny", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b8_m36_c17_9x16.mp4",
+        "title": "3K IN 4.8s ON SUNSET... THEN DEATH 😂 #shorts #valorant",
+        "description": "Fast 4.8s Hush 3K on Sunset ending in a trade (DEC 27, 2026). #valorant #shorts #hush #sunset #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "sunset", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b8_m30_c15_9x16.mp4",
+        "title": "38K LOTUS: 3K IN 11.5s 🎯 #shorts #valorant",
+        "description": "Clean 11.5s Hush 3K from the 38/12/9 Lotus win (DEC 27, 2026). #valorant #shorts #hush #lotus #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b8_m30_c16_9x16.mp4",
+        "title": "38K LOTUS: HUSH 3K HOLD ⚡ #shorts #valorant",
+        "description": "Hush 3K hold during the 38-kill Lotus victory (DEC 27, 2026). #valorant #shorts #hush #lotus #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b8_m36_c09_9x16.mp4",
+        "title": "HUSH 3K ON SUNSET 🎯 #shorts #valorant",
+        "description": "Hush 3K round on Sunset (DEC 27, 2026). #valorant #shorts #hush #sunset #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "sunset", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b8_m30_c26_9x16.mp4",
+        "title": "0.9s DOUBLE ON LOTUS (38K Game) ⚡ #shorts #valorant",
+        "description": "Instant 0.9s double kill during the 38/12/9 Hush Lotus victory (DEC 27, 2026). #valorant #shorts #hush #lotus #radicalzmad",
+        "tags": ["valorant", "shorts", "valorant shorts", "hush", "lotus", "valorant clips", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
 OUTPLAYED_BATCH_3 = [
     {
         "file": OUTPUT_SHORTS_DIR / "op_m03b_hush_bind_39k_16x9.mp4",
@@ -1217,6 +1276,7 @@ def main():
     parser.add_argument("--batch-ewv2-b5", action="store_true", help="Upload 8 Eggwick v2 Batch 5 Shorts (incl. 6K Ace on Sunset)")
     parser.add_argument("--batch-ewv2-b6", action="store_true", help="Upload 8 Eggwick v2 Batch 6 Shorts (Skye/Omen 3Ks + 0.3s double HS)")
     parser.add_argument("--batch-ewv2-b7", action="store_true", help="Upload 8 Eggwick v2 Batch 7 Shorts (Thrifty 561 dmg + 606 dmg + censored 3K)")
+    parser.add_argument("--batch-ewv2-b8", action="store_true", help="Upload 8 Dec 27 Batch 8 Shorts (38K Lotus + new 3s animated Kei outro)")
     parser.add_argument("--batch-op3", action="store_true", help="Upload 2 new Outplayed 16:9 Recaps (M03 Bind 39K + M24 Corrode 33K) w/ thumbnails")
     parser.add_argument("--batch-op4", action="store_true", help="Upload 3 new Outplayed 16:9 Recaps (M31 Lotus 42K, M15 Sunset 34K, M32 Sunset 21/5) w/ thumbnails")
     parser.add_argument("--batch-op5", action="store_true", help="Upload 4 new Outplayed 16:9 Recaps (M41 Haven 29K, M12 Bind 28K, M08b Corrode 27K, M39 Omen Abyss 24K) w/ thumbnails")
@@ -1292,7 +1352,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -1313,7 +1373,8 @@ def main():
             else EWV2_BATCH_4 if args.batch_ewv2_b4
             else EWV2_BATCH_5 if args.batch_ewv2_b5
             else EWV2_BATCH_6 if args.batch_ewv2_b6
-            else EWV2_BATCH_7
+            else EWV2_BATCH_7 if args.batch_ewv2_b7
+            else EWV2_BATCH_8
         )
         for item in batch:
             res = upload_video(

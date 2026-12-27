@@ -98,14 +98,26 @@ BATCH_7 = [
 ]
 
 
+BATCH_8 = [
+    ("M34", 6,  "b8_m34_c06", "4K IN 13.0s ON HAVEN",         "music/Velocity_Spike.mp3"),
+    ("M30", 31, "b8_m30_c31", "38-KILL LOTUS: HUSH 4K",       "music/Asfalto_Queima.mp3"),
+    ("M33", 4,  "b8_m33_c04", "4K ON SUMMIT... THEN KARMA",   "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M36", 17, "b8_m36_c17", "3K IN 4.8s... THEN DEATH",     "music/Full_Throttle_Logic.mp3"),
+    ("M30", 15, "b8_m30_c15", "38K LOTUS: 3K IN 11.5s",       "music/Asfalto_Quente.mp3"),
+    ("M30", 16, "b8_m30_c16", "38K LOTUS: HUSH 3K HOLD",      "music/Before_the_Match.mp3"),
+    ("M36", 9,  "b8_m36_c09", "HUSH 3K ON SUNSET",            "music/Velocity_Spike.mp3"),
+    ("M30", 26, "b8_m30_c26", "0.9s DOUBLE ON LOTUS",         "music/Full_Throttle_Logic.mp3"),
+]
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7"], default="1")
+    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8"], default="1")
     parser.add_argument("--skip-existing-prep", action="store_true", help="Reuse clips whose .mp4, _mix.wav, and _props.json already exist")
     parser.add_argument("--skip-existing-render", action="store_true", help="Skip Remotion render if output MP4 already exists (>2MB)")
     args = parser.parse_args()
-    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7}
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8}
     jobs = batches[args.batch]
 
     t_all = time.time()
@@ -150,7 +162,7 @@ def main():
     ok = 0
     for tag, props_p in prepared:
         props = json.loads(props_p.read_text(encoding="utf-8"))
-        dur = float(props["durationSec"])
+        dur = float(props["durationSec"]) + float(props.get("outroSec", 0.0))
         out_p = OUT_DIR / f"ewv2_{tag}_9x16.mp4"
         if args.skip_existing_render and out_p.exists() and out_p.stat().st_size > 2 * 1024 * 1024:
             print(f"[SKIP_RENDERED] {out_p.name} ({out_p.stat().st_size / (1024*1024):.1f} MB)", flush=True)

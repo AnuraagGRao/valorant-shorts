@@ -9,10 +9,13 @@ import {
 } from "remotion";
 
 export type KeiVibe = "hype_ace" | "chill_zen" | "throwback_vault" | "tilt_chaos";
+export type KeiOutfitPack = "w1" | "w2";
 
 export interface KeiMascotOverlayProps {
   /** Base outfit/vibe shown during idle moments. */
   vibe?: KeiVibe;
+  /** Wardrobe pack ("w1" original, "w2" Week 2 drop). */
+  outfitPack?: KeiOutfitPack;
   /** Seconds since the most recent kill (undefined if not inside active kill window). */
   killDt?: number;
   /** Seconds since the most recent death (undefined if not inside active death window). */
@@ -26,12 +29,8 @@ export interface KeiMascotOverlayProps {
   size?: number;
 }
 
-const VIBE_FILES: Record<KeiVibe, string> = {
-  hype_ace: "kei/kei_hype_ace.png",
-  chill_zen: "kei/kei_chill_zen.png",
-  throwback_vault: "kei/kei_throwback_vault.png",
-  tilt_chaos: "kei/kei_tilt_chaos.png",
-};
+const resolveVibeFile = (vibe: KeiVibe, pack: KeiOutfitPack = "w1"): string =>
+  pack === "w1" ? `kei/kei_${vibe}.png` : `kei/kei_${vibe}_${pack}.png`;
 
 const KILL_QUIPS = [
   "CLEAN.",
@@ -68,6 +67,7 @@ const DEATH_QUIPS = [
  */
 export const KeiMascotOverlay: React.FC<KeiMascotOverlayProps> = ({
   vibe = "hype_ace",
+  outfitPack = "w1",
   killDt,
   deathDt,
   burstLabel,
@@ -151,7 +151,7 @@ export const KeiMascotOverlay: React.FC<KeiMascotOverlayProps> = ({
   }
 
   const cardHeight = Math.round(size * 1.16);
-  const src = staticFile(VIBE_FILES[activeVibe]);
+  const src = staticFile(resolveVibeFile(activeVibe, outfitPack));
 
   // Burst/Kill/Death radial shockwave ring scale & opacity
   const ringScale = vfxProgress >= 0 ? interpolate(vfxProgress, [0, 1], [0.55, 1.55]) : 0;

@@ -10,11 +10,13 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { KeiVibe } from "./KeiMascotOverlay";
+import { KeiOutfitPack, KeiVibe } from "./KeiMascotOverlay";
 
 export interface KeiShortsOutroProps {
   /** Base Kei pose/vibe for the outro card. */
   vibe?: KeiVibe;
+  /** Wardrobe pack ("w1" original, "w2" Week 2 drop). */
+  outfitPack?: KeiOutfitPack;
   /** Optional headline for the linked full-match 16:9 recap (e.g. "FULL 34K SUNSET MATCH"). */
   recapLabel?: string;
   /** Optional subline for the linked recap (e.g. "Win or Lose? Full match recap below"). */
@@ -91,6 +93,7 @@ const ArrowDownIcon: React.FC<{ color: string }> = ({ color }) => (
  */
 export const KeiShortsOutro: React.FC<KeiShortsOutroProps> = ({
   vibe = "throwback_vault",
+  outfitPack = "w1",
   recapLabel,
   recapSub = "Tap the linked video below",
   contextTag,
@@ -100,6 +103,7 @@ export const KeiShortsOutro: React.FC<KeiShortsOutroProps> = ({
   const { fps } = useVideoConfig();
   const t = frame / fps;
   const theme = VIBE_THEME[vibe] ?? VIBE_THEME.throwback_vault;
+  const imgFile = outfitPack === "w1" ? theme.img : `kei/kei_${vibe}_${outfitPack}.png`;
 
   // Slide-in backdrop fade
   const cardIn = interpolate(frame, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
@@ -326,7 +330,7 @@ export const KeiShortsOutro: React.FC<KeiShortsOutroProps> = ({
           }}
         >
           <Img
-            src={staticFile(theme.img)}
+            src={staticFile(imgFile)}
             style={{
               position: "absolute",
               bottom: 0,
@@ -350,7 +354,7 @@ export const KeiShortsOutro: React.FC<KeiShortsOutroProps> = ({
             }}
           >
             <Img
-              src={staticFile(theme.img)}
+              src={staticFile(imgFile)}
               style={{
                 position: "absolute",
                 bottom: 0,

@@ -38,6 +38,15 @@ Canonical visual kit for **Valorant `16:9` videos only** (Re:Zero / DBZ What-If 
 - Render/upload specific video ID(s): `python scripts/build_kei_thumbnails.py wh-oYIkJeC0 --upload`
 
 ## Weekly Wardrobe Expansion (Rotating Seasonal Drops)
-All 4 canonical vibes (`hype_ace`, `chill_zen`, `throwback_vault`, `tilt_chaos`) are active in BOTH `16:9` thumbnails/overlays and `9:16` Shorts outros (`KeiShortsOutro.tsx`). When generating weekly outfit drops (via `image-generator` or `google-flow-batch`), keep the locked identity (midnight navy-black hair w/ cyan & amber highlights, amber-gold eyes, left-side firefly hairpin, 3/4 left facing, flat `#DCE1E8` studio bg for clean flood-fill cutout):
-- **Drop Queue Ideas:** Cyber-Neon Streetwear (`hype_ace`), Cozy Winter Scarf + Beanie (`chill_zen`), Oversized Pro Gaming Jersey (`throwback_vault`), Late-Night Ramen Hoodie (`tilt_chaos`), Valorant Tactical Jacket Set.
-- Save new drops as `thumbnails/refs/kei_<vibe>_<pack>.jpg` → cut out via `remove_flat_studio_bg()` into `public/kei/`.
+All 4 canonical vibes (`hype_ace`, `chill_zen`, `throwback_vault`, `tilt_chaos`) are active in BOTH `16:9` thumbnails/overlays and `9:16` Shorts outros (`KeiShortsOutro.tsx`). When generating weekly outfit drops (via `image-generator` **1 at a time** to avoid `503` burst limits, or `google-flow-batch`), keep the locked identity (midnight navy-black hair w/ cyan & amber highlights, amber-gold eyes, left-side firefly hairpin, 3/4 left facing, flat `#DCE1E8` studio bg for clean flood-fill cutout):
+
+### Week 2 Drop (`_w2`, LIVE in `thumbnails/refs/`, `thumbnails/cutouts/`, `public/kei/` — `2026-12-27`)
+| File | Outfit & Energy | Cutout |
+| :--- | :--- | :--- |
+| `kei_hype_ace_w2.png` | Cyber-Neon Streetwear (cropped cyan/amber windbreaker + fingerless gloves) | `1221 KB`, spotless |
+| `kei_chill_zen_w2.png` | Cozy Winter Café (cream cable-knit turtleneck, slate scarf, matte-black mug) | `1237 KB`, spotless |
+| `kei_throwback_vault_w2.png` | Pro Esports Jersey (black/gold/coral cropped jersey, arm sleeve, winking salute) | `1032 KB`, spotless |
+| `kei_tilt_chaos_w2.png` | Late-Night Ramen Hoodie (deadpan side-eye, plain ramen cup, chopsticks, white ribbed tank) | `1041 KB`, spotless |
+
+- **Next Drop Ideas (`_w3`+):** Valorant Tactical Jacket Set, Summer Café Sunset, Rainy Street Trench, Formal Awards Gala.
+- **Note:** `image-generator` backend (`gemini-nano-banana-3`) sheds concurrent 4x bursts with `HTTP 503` — always fire **1 portrait at a time**.

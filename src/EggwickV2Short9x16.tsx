@@ -11,7 +11,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { KaraokeCaption, WordCaption } from "./components/KaraokeCaption";
-import { KeiMascotOverlay, KeiVibe } from "./components/KeiMascotOverlay";
+import { KeiMascotOverlay, KeiOutfitPack, KeiVibe } from "./components/KeiMascotOverlay";
 import { KeiShortsOutro } from "./components/KeiShortsOutro";
 
 export interface EggwickV2Event {
@@ -46,6 +46,8 @@ export interface EggwickV2Props {
   outroSec?: number;
   /** Kei outfit vibe for live mascot & outro card */
   keiVibe?: KeiVibe;
+  /** Wardrobe pack ("w1" original, "w2" Week 2 drop) */
+  keiOutfitPack?: KeiOutfitPack;
   /** Optional headline for linked full-match 16:9 recap shown in outro */
   recapLabel?: string;
   /** Optional short line for Kei in the outro speech bubble */
@@ -71,6 +73,7 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
     deathFreezeSec,
     outroSec = 0,
     keiVibe,
+    keiOutfitPack = "w1",
     recapLabel,
     outroLine,
   } = rawProps as unknown as EggwickV2Props;
@@ -397,6 +400,7 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
         >
           <KeiMascotOverlay
             vibe={resolvedVibe}
+            outfitPack={keiOutfitPack}
             killDt={recentKill ? t - recentKill.t : undefined}
             deathDt={recentDeath ? t - recentDeath.t : undefined}
             killCount={killsSoFar}
@@ -416,6 +420,7 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
         <Sequence from={clipFrames} durationInFrames={outroFrames}>
           <KeiShortsOutro
             vibe={resolvedVibe}
+            outfitPack={keiOutfitPack}
             recapLabel={recapLabel}
             contextTag={`${agent} · ${map}`}
             keiLine={outroLine ?? (recapLabel ? "Want the full match?" : "Want more clips like this?")}
