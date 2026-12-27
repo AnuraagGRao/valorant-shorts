@@ -48,5 +48,14 @@ All 4 canonical vibes (`hype_ace`, `chill_zen`, `throwback_vault`, `tilt_chaos`)
 | `kei_throwback_vault_w2.png` | Pro Esports Jersey (black/gold/coral cropped jersey, arm sleeve, winking salute) | `1032 KB`, spotless |
 | `kei_tilt_chaos_w2.png` | Late-Night Ramen Hoodie (deadpan side-eye, plain ramen cup, chopsticks, white ribbed tank) | `1041 KB`, spotless |
 
-- **Next Drop Ideas (`_w3`+):** Valorant Tactical Jacket Set, Summer Café Sunset, Rainy Street Trench, Formal Awards Gala.
+- **Next Drop Ideas (`_w4`+):** Cyber Samurai Techwear, Cozy Winter Blanket Café, Music Festival Streetwear, Formal Suit & Tie.
 - **Note:** `image-generator` backend (`gemini-nano-banana-3`) sheds concurrent 4x bursts with `HTTP 503` — always fire **1 portrait at a time**.
+- **ComfyUI Local Alternative:** `Y:\Utils\ComfyUI\ComfyUI\` has `animagine-xl-4.0-opt.safetensors` (`6.46 GB`) + `CLIP-ViT-H-14` (`2.35 GB`) + `ip-adapter-plus_sdxl_vit-h.safetensors` (`13.6s/img` on RTX 4070); UI-format Gala workflow saved at `Y:\valorant-work\kei_bakeoff\kei_gala_ipadapter_workflow.json`.
+
+### Week 3 Drop (`_w3`, LIVE in `thumbnails/refs/`, `thumbnails/cutouts/`, `public/kei/` — `2026-12-28`)
+| File | Outfit & Energy | Cutout |
+| :--- | :--- | :--- |
+| `kei_hype_ace_w3.png` | Valorant Tactical Jacket (charcoal field jacket, cyan straps, amber chest pin, fingerless gloves) | `1073 KB`, spotless |
+| `kei_chill_zen_w3.png` | Summer Café Sunset (off-shoulder ivory linen wrap top, sun pendant, sunglasses, iced matcha) | `1197 KB`, clean |
+| `kei_throwback_vault_w3.png` | Awards Gala (obsidian satin off-shoulder blazer, champagne-gold cocktail dress, winking) | `1151 KB`, spotless |
+| `kei_tilt_chaos_w3.png` | Rainy Street Trench (dark-espresso cropped trench w/ crimson lining, compact umbrella, side-eye) | `1101 KB`, spotless |
