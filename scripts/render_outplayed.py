@@ -161,6 +161,30 @@ MATCH_OVERRIDES = {
         "keiVibe": "hype_ace",
         "keiOutfitPack": "w2",
     },
+    "M33_SUMMIT20": {
+        "hookTitle": "20/19/15 CHAOS ON SUMMIT — WIN OR LOSE?",
+        "bgmFile": "music/The_Sudden_Trip_Downstairs.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m33_hush_summit_20k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+        "keiOutfitPack": "w2",
+    },
+    "M36_SUNSET19": {
+        "hookTitle": "19 KILLS ON SUNSET — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Queima.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m36_hush_sunset_19k_16x9.mp4",
+        "keiVibe": "throwback_vault",
+        "keiOutfitPack": "w2",
+    },
+    "M38_SUMMIT15": {
+        "hookTitle": "CLUTCH WIN ON SUMMIT? — HUSH FULL MATCH",
+        "bgmFile": "music/Asfalto_Quente.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m38_hush_summit_15k_16x9.mp4",
+        "keiVibe": "chill_zen",
+        "keiOutfitPack": "w2",
+    },
 }
 
 

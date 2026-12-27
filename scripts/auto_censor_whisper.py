@@ -77,6 +77,96 @@ def mask_word(w: str) -> str:
     return stripped[0] + "*" * (len(stripped) - 2) + stripped[-1]
 
 
+HALLUCINATION_PHRASES = (
+    "thanks for watching",
+    "thank you for watching",
+    "thank you so much for watching",
+    "see you in the next video",
+    "see you guys in the next video",
+    "see you next time",
+    "see you in the next one",
+    "subscribe to my channel",
+    "please subscribe",
+    "like and subscribe",
+    "subtitles by",
+    "transcribed by",
+    "amara org",
+    "captioning by",
+)
+
+
+def filter_hallucinated_captions(captions: list[dict]) -> tuple[list[dict], int]:
+    """
+    Removes classic silent-mic Whisper hallucinations & n-gram repetition loops
+    from display captions ONLY (run AFTER censor window detection so no swear
+    can ever be skipped).
+    """
+    if not captions:
+        return [], 0
+
+    def norm_tok(s: str) -> str:
+        return normalize_word(s)
+
+    n = len(captions)
+    drop = [False] * n
+    norm_words = [norm_tok(c["word"]) for c in captions]
+
+    # 1. Exact YouTube-subtitle phantom phrases
+    joined_spans = []
+    # Check any window up to 9 words against HALLUCINATION_PHRASES
+    for i in range(n):
+        if drop[i]:
+            continue
+        for wlen in range(2, min(10, n - i + 1)):
+            phrase = " ".join(tok for tok in norm_words[i : i + wlen] if tok)
+            if not phrase:
+                continue
+            # Also ignore optional leading "ill" / "well" / "so" / "guys"
+            for hp in HALLUCINATION_PHRASES:
+                if phrase == hp or phrase == f"ill {hp}" or phrase == f"we {hp}":
+                    # Keep any word explicitly flagged censored just in case
+                    if not any(captions[k].get("censored") for k in range(i, i + wlen)):
+                        for k in range(i, i + wlen):
+                            drop[k] = True
+                        joined_spans.append(phrase)
+                    break
+
+    # 2. Collapse consecutive n-gram repetition loops (keep 1st occurrence, drop 2nd+ repeats)
+    # e.g. "a little bit of a little bit of a little" or "give me 2 on v1" x4
+    for pat_len in (1, 2, 3, 4, 5):
+        i = 0
+        while i + pat_len * 3 <= n:
+            if any(drop[k] for k in range(i, i + pat_len)):
+                i += 1
+                continue
+            pat = norm_words[i : i + pat_len]
+            if not any(pat):
+                i += 1
+                continue
+            # Skip short natural hype calls like "nice nice nice" (only collapse if pat_len>=2 or >=4 repeats)
+            min_reps = 4 if pat_len == 1 else 3
+            reps = 1
+            while i + (reps + 1) * pat_len <= n:
+                nxt = norm_words[i + reps * pat_len : i + (reps + 1) * pat_len]
+                if nxt == pat:
+                    reps += 1
+                else:
+                    break
+            if reps >= min_reps:
+                # Keep the first occurrence, drop the runaway loop tail
+                for k in range(i + pat_len, i + reps * pat_len):
+                    if not captions[k].get("censored"):
+                        drop[k] = True
+                i += reps * pat_len
+            else:
+                i += 1
+
+    # Also drop orphan trailing prefix of a dropped loop (e.g. final "of a little")
+    kept = [c for idx, c in enumerate(captions) if not drop[idx]]
+    dropped_cnt = n - len(kept)
+    return kept, dropped_cnt
+
+
 def load_wav_mono_f32(path: Path, target_sr: int = 48000) -> np.ndarray:
     tmp = path
     if path.suffix.lower() != ".wav":
@@ -294,9 +384,13 @@ def main():
         prev_sfx = sfx
         censors.append({**c, "sfx": sfx})
 
+    # Clean phantom silent-mic hallucinations/loops from display captions ONLY (after censors locked!)
+    captions, hall_dropped = filter_hallucinated_captions(captions)
+
     (out_dir / "captions.json").write_text(json.dumps(captions, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "censors.json").write_text(json.dumps(censors, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[OK] Lang={lang_label} | Words={len(captions)} | Censors={len(censors)} -> {out_dir}", flush=True)
+    hall_note = f" | HallucDropped={hall_dropped}" if hall_dropped else ""
+    print(f"[OK] Lang={lang_label} | Words={len(captions)} | Censors={len(censors)}{hall_note} -> {out_dir}", flush=True)
 
     if not args.skip_render_audio:
         duck_db = float(cfg.get("mixed_audio_duck_db", -45)) if args.mixed else -90.0

@@ -1132,6 +1132,45 @@ OUTPLAYED_BATCH_7 = [
     },
 ]
 
+OUTPLAYED_BATCH_8 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m33_hush_summit_20k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m33_summit_20k_w2.jpg",
+        "title": "20/19/15 PURE CHAOS ON SUMMIT — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a chaotic 20/19/15 Hush game on Summit (2026-12-27) "
+            "featuring Week 2 Ramen Hoodie Kei mascot overlay + dual EN/HI censor pass. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #summit #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "summit", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m36_hush_sunset_19k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m36_sunset_19k_w2.jpg",
+        "title": "19 KILLS ON SUNSET — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a 19/14/4 Hush game on Sunset (2026-12-27) "
+            "featuring Week 2 Pro Esports Jersey Kei mascot overlay + dual EN/HI censor pass. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #sunset #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "sunset", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m38_hush_summit_15k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m38_summit_15k_w2.jpg",
+        "title": "15 KILLS & 1 CLUTCH ON SUMMIT — WIN OR LOSE? // Hush Full Match Recap",
+        "description": (
+            "Full-match recap of a 15/13/6 Hush game on Summit (2026-12-27, 47% HS, 1 clutch) "
+            "featuring Week 2 Cozy Winter Café Kei mascot overlay + dual EN/HI censor pass. Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #summit #valorantclutch #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "summit", "clutch", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
 
 def locate_client_secret(explicit_path: str | None) -> Path:
     if explicit_path:
@@ -1297,6 +1336,7 @@ def main():
     parser.add_argument("--batch-op5", action="store_true", help="Upload 4 new Outplayed 16:9 Recaps (M41 Haven 29K, M12 Bind 28K, M08b Corrode 27K, M39 Omen Abyss 24K) w/ thumbnails")
     parser.add_argument("--batch-op6", action="store_true", help="Upload 4 new Outplayed 16:9 Recaps (M09b Sunset 6K Ace, M11b Corrode 25K, M14 Bind 26K, M40 Raze Abyss 65% HS) w/ thumbnails")
     parser.add_argument("--batch-op7", action="store_true", help="Upload OP7 M30 Lotus 38K w/ Week 2 Kei mascot + censor pass")
+    parser.add_argument("--batch-op8", action="store_true", help="Upload OP8 (M33 Summit, M36 Sunset, M38 Summit) debuting remaining 3 Week 2 Kei outfits + censor pass")
     parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
     parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
     parser.add_argument("--video-id", type=str, default=None, help="Existing YouTube video ID to update or set --thumbnail on")
@@ -1368,7 +1408,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -1384,6 +1424,7 @@ def main():
             else OUTPLAYED_BATCH_5 if args.batch_op5
             else OUTPLAYED_BATCH_6 if args.batch_op6
             else OUTPLAYED_BATCH_7 if args.batch_op7
+            else OUTPLAYED_BATCH_8 if args.batch_op8
             else EWV2_M03_BATCH if args.batch_ewv2
             else EWV2_BATCH_2 if args.batch_ewv2_b2
             else EWV2_BATCH_3 if args.batch_ewv2_b3
