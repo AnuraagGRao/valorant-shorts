@@ -11,6 +11,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { KaraokeCaption, WordCaption } from "./components/KaraokeCaption";
+import { KeiMascotOverlay, KeiVibe } from "./components/KeiMascotOverlay";
+import { KeiShortsOutro } from "./components/KeiShortsOutro";
 
 export interface EggwickV2Event {
   t: number;
@@ -40,6 +42,14 @@ export interface EggwickV2Props {
   showKillfeedPip?: boolean;
   /** Grayscale + zoom freeze on final death? */
   deathFreezeSec?: number;
+  /** Duration of animated Kei outro card (e.g. 3.0s). 0 or omitted = no outro. */
+  outroSec?: number;
+  /** Kei outfit vibe for live mascot & outro card */
+  keiVibe?: KeiVibe;
+  /** Optional headline for linked full-match 16:9 recap shown in outro */
+  recapLabel?: string;
+  /** Optional short line for Kei in the outro speech bubble */
+  outroLine?: string;
 }
 
 export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) => {
@@ -59,19 +69,26 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
     silenceWindows = [],
     showKillfeedPip = true,
     deathFreezeSec,
+    outroSec = 0,
+    keiVibe,
+    recapLabel,
+    outroLine,
   } = rawProps as unknown as EggwickV2Props;
 
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const t = frame / fps;
   const totalSec = durationInFrames / fps;
+  const clipFrames = Math.max(1, Math.round(durationSec * fps));
+  const outroFrames = Math.max(0, durationInFrames - clipFrames);
+  const inOutro = outroSec > 0 && frame >= clipFrames;
 
-  // Voice-reactive BGM ducking (auto-ducks smoothly when Radi is talking!)
-  const isSpeaking = words.some((w) => t >= w.start - 0.12 && t <= w.end + 0.18);
-  const inSilence = silenceWindows.some((sw) => t >= sw.start && t <= sw.end);
-  let effectiveBgm = inSilence ? 0 : isSpeaking ? bgmVolume * 0.32 : bgmVolume;
-  if (t > totalSec - 1.0) {
-    effectiveBgm *= interpolate(t, [totalSec - 1.0, totalSec], [1, 0], {
+  // Voice-reactive BGM ducking (auto-ducks smoothly when Radi is talking, swells gently on outro!)
+  const isSpeaking = !inOutro && words.some((w) => t >= w.start - 0.12 && t <= w.end + 0.18);
+  const inSilence = !inOutro && silenceWindows.some((sw) => t >= sw.start && t <= sw.end);
+  let effectiveBgm = inOutro ? bgmVolume * 1.25 : inSilence ? 0 : isSpeaking ? bgmVolume * 0.32 : bgmVolume;
+  if (t > totalSec - 0.7) {
+    effectiveBgm *= interpolate(t, [totalSec - 0.7, totalSec], [1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
@@ -85,6 +102,10 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
 
   const activeKill = [...killEvents].reverse().find((e) => t >= e.t && t < e.t + 0.45);
   const activeDeath = [...deathEvents].reverse().find((e) => t >= e.t && t < e.t + 0.65);
+  const recentKill = [...killEvents].reverse().find((e) => t >= e.t && t < e.t + 1.15);
+  const recentDeath = [...deathEvents].reverse().find((e) => t >= e.t && t < e.t + 1.25);
+  const resolvedVibe: KeiVibe =
+    keiVibe ?? (deathFreezeSec !== undefined ? "tilt_chaos" : killEvents.length >= 4 ? "hype_ace" : "throwback_vault");
 
   // Subtle screen shake & zoom punch on kills/deaths
   let shakeX = 0;
@@ -133,8 +154,16 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
     <AbsoluteFill style={{ backgroundColor: "#070A13" }}>
       <Audio src={staticFile(bgmFile)} volume={effectiveBgm} loop />
 
-      {/* Pre-mixed Game + surgically censored Mic audio (if supplied) */}
-      {audioFile && <Audio src={staticFile(audioFile)} volume={1.0} />}
+      {/* Pre-mixed Game + surgically censored Mic audio (stopped cleanly when outro starts) */}
+      {audioFile && (
+        <Sequence durationInFrames={clipFrames}>
+          <Audio src={staticFile(audioFile)} volume={1.0} />
+        </Sequence>
+      )}
+
+      {/* Main gameplay layer (runs strictly during clipFrames) */}
+      <Sequence durationInFrames={clipFrames}>
+        <AbsoluteFill>
 
       {/* Ambient blurred 9:16 backdrop */}
       <AbsoluteFill
@@ -353,8 +382,46 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
         )}
       </div>
 
+      {/* Compact Live Kei Mascot Reaction Badge tucked cleanly between gameplay & captions */}
+      {outroSec > 0 && (
+        <div
+          style={{
+            position: "absolute",
+            left: 44,
+            top: 1278,
+            width: 196,
+            height: 250,
+            zIndex: 42,
+            pointerEvents: "none",
+          }}
+        >
+          <KeiMascotOverlay
+            vibe={resolvedVibe}
+            killDt={recentKill ? t - recentKill.t : undefined}
+            deathDt={recentDeath ? t - recentDeath.t : undefined}
+            killCount={killsSoFar}
+            deathCount={deathsSoFar}
+            size={172}
+          />
+        </div>
+      )}
+
       {/* Word-Level Karaoke Captions (with masked swears) */}
       <KaraokeCaption words={words} bottomPx={220} fontSize={64} />
+        </AbsoluteFill>
+      </Sequence>
+
+      {/* Full 3.0s Animated Kei Outro Card + LIKE/SHARE/SUB + Full-Match Recap Link Teaser */}
+      {outroSec > 0 && outroFrames > 0 && (
+        <Sequence from={clipFrames} durationInFrames={outroFrames}>
+          <KeiShortsOutro
+            vibe={resolvedVibe}
+            recapLabel={recapLabel}
+            contextTag={`${agent} · ${map}`}
+            keiLine={outroLine ?? (recapLabel ? "Want the full match?" : "Want more clips like this?")}
+          />
+        </Sequence>
+      )}
 
       {/* Bottom retention progress bar */}
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 10, background: "rgba(255,255,255,0.12)" }}>

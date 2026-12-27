@@ -2092,7 +2092,7 @@ export const Root: React.FC = () => {
         height={1920}
         calculateMetadata={({ props }) => {
           const p = props as unknown as Partial<EggwickV2Props>;
-          const dur = p.durationSec ?? 16;
+          const dur = (p.durationSec ?? 16) + (p.outroSec ?? 0);
           return {
             durationInFrames: Math.max(60, Math.round(dur * 60)),
             fps: 60,

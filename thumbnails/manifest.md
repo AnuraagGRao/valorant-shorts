@@ -36,3 +36,8 @@ Canonical visual kit for **Valorant `16:9` videos only** (Re:Zero / DBZ What-If 
 - Render all thumbnails: `python scripts/build_kei_thumbnails.py`
 - Render + upload all to YouTube: `python scripts/build_kei_thumbnails.py --upload`
 - Render/upload specific video ID(s): `python scripts/build_kei_thumbnails.py wh-oYIkJeC0 --upload`
+
+## Weekly Wardrobe Expansion (Rotating Seasonal Drops)
+All 4 canonical vibes (`hype_ace`, `chill_zen`, `throwback_vault`, `tilt_chaos`) are active in BOTH `16:9` thumbnails/overlays and `9:16` Shorts outros (`KeiShortsOutro.tsx`). When generating weekly outfit drops (via `image-generator` or `google-flow-batch`), keep the locked identity (midnight navy-black hair w/ cyan & amber highlights, amber-gold eyes, left-side firefly hairpin, 3/4 left facing, flat `#DCE1E8` studio bg for clean flood-fill cutout):
+- **Drop Queue Ideas:** Cyber-Neon Streetwear (`hype_ace`), Cozy Winter Scarf + Beanie (`chill_zen`), Oversized Pro Gaming Jersey (`throwback_vault`), Late-Night Ramen Hoodie (`tilt_chaos`), Valorant Tactical Jacket Set.
+- Save new drops as `thumbnails/refs/kei_<vibe>_<pack>.jpg` → cut out via `remove_flat_studio_bg()` into `public/kei/`.

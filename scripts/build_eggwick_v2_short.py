@@ -64,6 +64,10 @@ def main():
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--cleanup", action="store_true")
     parser.add_argument("--allow-non-comp", action="store_true", help="Bypass comp-only / no-Deathmatch guard")
+    parser.add_argument("--outro-sec", type=float, default=3.0, help="Animated Kei LIKE/SHARE/SUB outro duration (0 to disable)")
+    parser.add_argument("--kei-vibe", choices=["hype_ace", "chill_zen", "throwback_vault", "tilt_chaos"], default=None, help="Override Kei pose/outfit vibe")
+    parser.add_argument("--recap-label", type=str, default=None, help="Headline for linked 16:9 full-match recap (e.g. 'FULL 34K SUNSET MATCH')")
+    parser.add_argument("--outro-line", type=str, default=None, help="Optional Kei speech line on the outro card")
     args = parser.parse_args()
 
     m_idx = int(args.match.upper().lstrip("M"))
@@ -147,10 +151,17 @@ def main():
     ts_ms = match.get("startTime", 0)
     date_label = datetime.fromtimestamp(ts_ms / 1000.0).strftime("%b %d, %Y").upper() if ts_ms else "DEC 23, 2026"
 
+    kills_n = sum(1 for e in events if e["type"] == "kill")
+    default_vibe = "tilt_chaos" if death_freeze is not None else ("hype_ace" if kills_n >= 4 else "throwback_vault")
+    resolved_vibe = args.kei_vibe or default_vibe
+    total_k = int(info.get("killCount", kills_n))
+    auto_recap_label = args.recap_label if args.recap_label is not None else f"FULL {total_k}K {map_name} MATCH"
+
     props = {
         "clipFile": f"y_clips/ewv2_{args.tag}.mp4",
         "audioFile": f"y_clips/ewv2_{args.tag}_mix.wav",
         "durationSec": round(actual_dur, 2),
+        "outroSec": round(max(0.0, args.outro_sec), 2),
         "bgmFile": args.bgm,
         "bgmVolume": 0.21,
         "hookDelaySec": 0.35,
@@ -162,6 +173,9 @@ def main():
         "words": words,
         "silenceWindows": silence_windows,
         "showKillfeedPip": True,
+        "keiVibe": resolved_vibe,
+        **({"recapLabel": auto_recap_label} if auto_recap_label else {}),
+        **({"outroLine": args.outro_line} if args.outro_line else {}),
         **({"deathFreezeSec": death_freeze} if death_freeze is not None else {}),
     }
     props_p = CLIPS_DIR / f"ewv2_{args.tag}_props.json"
