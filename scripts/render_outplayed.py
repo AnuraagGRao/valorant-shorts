@@ -201,6 +201,30 @@ MATCH_OVERRIDES = {
         "keiVibe": "throwback_vault",
         "keiOutfitPack": "w3",
     },
+    "M07_BIND27": {
+        "hookTitle": "27 KILLS & 59% HS ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Quente.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m07b_hush_bind_27k_16x9.mp4",
+        "keiVibe": "chill_zen",
+        "keiOutfitPack": "w3",
+    },
+    "M05_SUMMIT26": {
+        "hookTitle": "26/12/14 ON SUMMIT — WIN OR LOSE?",
+        "bgmFile": "music/Full_Throttle_Logic.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m05_hush_summit_26k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w3",
+    },
+    "M13_LOTUS24": {
+        "hookTitle": "24/20 CHAOS ON LOTUS — WIN OR LOSE?",
+        "bgmFile": "music/The_Sudden_Trip_Downstairs.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m13_hush_lotus_24k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+        "keiOutfitPack": "w3",
+    },
 }
 
 

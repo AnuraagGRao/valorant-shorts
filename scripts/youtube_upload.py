@@ -1262,6 +1262,109 @@ EWV2_BATCH_9 = [
 ]
 
 
+OUTPLAYED_BATCH_10 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m07b_hush_bind_27k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m07b_bind_27k_w3.jpg",
+        "title": "27 Kills & 59% HS on Bind (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 27/14/8 Hush game on Bind (2026-12-24, 59% HS) "
+            "featuring Week 3 Summer Café Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #bind #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "bind", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m05_hush_summit_26k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m05_summit_26k_w3.jpg",
+        "title": "26/12/14 on Summit (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 26/12/14 Hush game on Summit (2026-12-23, 46% HS) "
+            "featuring Week 3 Tactical Jacket Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #summit #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "summit", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m13_hush_lotus_24k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m13_lotus_24k_w3.jpg",
+        "title": "24/20 Chaos on Lotus (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 24/20/5 Hush game on Lotus (2026-12-26, 38% HS) "
+            "featuring Week 3 Rainy Street Trench Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #lotus #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "lotus", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+
+EWV2_BATCH_10 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b10_m13_c26_9x16.mp4",
+        "title": "24K Lotus: Hush 3K | Valorant #shorts",
+        "description": "3K highlight in zoomed vertical framing from a 24/20 Hush game on Lotus (2026-12-26).\n\n#valorant #shorts #hush #lotus #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "lotus", "3k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b10_m07_c19_9x16.mp4",
+        "title": "59% HS Bind: Fast Hush 2K | Valorant #shorts",
+        "description": "Fast 2K from a 27/14 (59% HS) Hush game on Bind (2026-12-24).\n\n#valorant #shorts #hush #bind #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "bind", "2k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b10_m07_c08_9x16.mp4",
+        "title": "27K Bind: Clean 2K Hold | Valorant #shorts",
+        "description": "Clean 2K hold from a 27/14 Hush match on Bind (2026-12-24).\n\n#valorant #shorts #hush #bind #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "bind", "2k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b10_m07_c06_9x16.mp4",
+        "title": "2K on Bind... Then Karma | Valorant #shorts",
+        "description": "2K followed by karma from a 27/14 Hush match on Bind (2026-12-24).\n\n#valorant #shorts #hush #bind #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "bind", "2k", "karma", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b10_m05_c09_9x16.mp4",
+        "title": "26K Summit: Fast 2K | Valorant #shorts",
+        "description": "Fast 2K from a 26/12/14 Hush match on Summit (2026-12-23).\n\n#valorant #shorts #hush #summit #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "summit", "2k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b10_m05_c20_9x16.mp4",
+        "title": "26K Summit: Clean 2K | Valorant #shorts",
+        "description": "Clean 2K round from a 26/12/14 Hush match on Summit (2026-12-23).\n\n#valorant #shorts #hush #summit #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "summit", "2k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b10_m13_c22_9x16.mp4",
+        "title": "24K Lotus: Clean 2K | Valorant #shorts",
+        "description": "Clean 2K from a 24/20 Hush game on Lotus (2026-12-26).\n\n#valorant #shorts #hush #lotus #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "lotus", "2k", "radicalzmad"],
+        "is_short": True,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b10_m13_c10_9x16.mp4",
+        "title": "2K on Lotus... Then Death | Valorant #shorts",
+        "description": "2K followed by death in a 24/20 chaos match on Lotus (2026-12-26).\n\n#valorant #shorts #hush #lotus #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "lotus", "2k", "radicalzmad"],
+        "is_short": True,
+    },
+]
+
+
 def locate_client_secret(explicit_path: str | None) -> Path:
     if explicit_path:
         p = Path(explicit_path)
@@ -1428,7 +1531,9 @@ def main():
     parser.add_argument("--batch-op7", action="store_true", help="Upload OP7 M30 Lotus 38K w/ Week 2 Kei mascot + censor pass")
     parser.add_argument("--batch-op8", action="store_true", help="Upload OP8 (M33 Summit, M36 Sunset, M38 Summit) debuting remaining 3 Week 2 Kei outfits + censor pass")
     parser.add_argument("--batch-op9", action="store_true", help="Upload OP9 (M49 Bind 26K, M50 Summit 30K) w/ Week 3 Kei + Like/Share/Sub outro + censor pass")
+    parser.add_argument("--batch-op10", action="store_true", help="Upload OP10 (M07 Bind 27K, M05 Summit 26K, M13 Lotus 24K) w/ Week 3 Kei + Like/Share/Sub outro")
     parser.add_argument("--batch-ewv2-b9", action="store_true", help="Upload 8 Dec 28 Batch 9 Shorts (M49 Bind + M50 Summit, Week 3 Kei outro)")
+    parser.add_argument("--batch-ewv2-b10", action="store_true", help="Upload 8 Batch 10 zoomed Shorts (M07/M05/M13, Week 3 Kei outro)")
     parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
     parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
     parser.add_argument("--video-id", type=str, default=None, help="Existing YouTube video ID to update or set --thumbnail on")
@@ -1500,7 +1605,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -1518,6 +1623,7 @@ def main():
             else OUTPLAYED_BATCH_7 if args.batch_op7
             else OUTPLAYED_BATCH_8 if args.batch_op8
             else OUTPLAYED_BATCH_9 if args.batch_op9
+            else OUTPLAYED_BATCH_10 if args.batch_op10
             else EWV2_M03_BATCH if args.batch_ewv2
             else EWV2_BATCH_2 if args.batch_ewv2_b2
             else EWV2_BATCH_3 if args.batch_ewv2_b3
@@ -1526,7 +1632,8 @@ def main():
             else EWV2_BATCH_6 if args.batch_ewv2_b6
             else EWV2_BATCH_7 if args.batch_ewv2_b7
             else EWV2_BATCH_8 if args.batch_ewv2_b8
-            else EWV2_BATCH_9
+            else EWV2_BATCH_9 if args.batch_ewv2_b9
+            else EWV2_BATCH_10
         )
         for item in batch:
             res = upload_video(

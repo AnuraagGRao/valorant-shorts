@@ -122,15 +122,28 @@ BATCH_9 = [
 ]
 
 
+BATCH_10 = [
+    ("M13", 26, "b10_m13_c26", "24K LOTUS: HUSH 3K",          "music/Velocity_Spike.mp3"),
+    ("M07", 19, "b10_m07_c19", "59% HS BIND: FAST 2K",        "music/Asfalto_Queima.mp3"),
+    ("M07", 8,  "b10_m07_c08", "27K BIND: CLEAN 2K HOLD",     "music/Full_Throttle_Logic.mp3"),
+    ("M07", 6,  "b10_m07_c06", "2K ON BIND... THEN KARMA",    "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M05", 9,  "b10_m05_c09", "26K SUMMIT: FAST 2K",         "music/Asfalto_Quente.mp3"),
+    ("M05", 20, "b10_m05_c20", "26K SUMMIT: CLEAN 2K",        "music/Before_the_Match.mp3"),
+    ("M13", 22, "b10_m13_c22", "24K LOTUS: CLEAN 2K",         "music/Velocity_Spike.mp3"),
+    ("M13", 10, "b10_m13_c10", "2K ON LOTUS... THEN DEATH",   "music/Full_Throttle_Logic.mp3"),
+]
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9"], default="1")
+    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], default="1")
     parser.add_argument("--outfit-pack", choices=["w1", "w2", "w3"], default=None, help="Override Kei wardrobe pack for all clips in batch")
+    parser.add_argument("--framing", choices=["classic", "zoom", "fullscreen"], default=None, help="Shorts gameplay framing mode")
     parser.add_argument("--skip-existing-prep", action="store_true", help="Reuse clips whose .mp4, _mix.wav, and _props.json already exist")
     parser.add_argument("--skip-existing-render", action="store_true", help="Skip Remotion render if output MP4 already exists (>2MB)")
     args = parser.parse_args()
-    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8, "9": BATCH_9}
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8, "9": BATCH_9, "10": BATCH_10}
     jobs = batches[args.batch]
 
     t_all = time.time()
@@ -150,6 +163,8 @@ def main():
             ]
             if args.outfit_pack:
                 cmd.extend(["--outfit-pack", args.outfit_pack])
+            if args.framing:
+                cmd.extend(["--framing", args.framing])
             res = subprocess.run(cmd, cwd=str(PROJ))
             if res.returncode != 0:
                 print(f"[PREP_ERR] {tag}", flush=True)

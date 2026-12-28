@@ -52,6 +52,8 @@ export interface EggwickV2Props {
   recapLabel?: string;
   /** Optional short line for Kei in the outro speech bubble */
   outroLine?: string;
+  /** Gameplay framing: "classic" (1080x608 16:9), "zoom" (1080x1180 tall crop, drops minimap), "fullscreen" (1080x1920 cover) */
+  framingMode?: "classic" | "zoom" | "fullscreen";
 }
 
 export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) => {
@@ -76,7 +78,11 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
     keiOutfitPack = "w1",
     recapLabel,
     outroLine,
+    framingMode = "classic",
   } = rawProps as unknown as EggwickV2Props;
+
+  const isZoom = framingMode === "zoom";
+  const isFull = framingMode === "fullscreen";
 
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -187,20 +193,29 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
         <div
           style={{
             position: "absolute",
-            top: 356,
+            top: isFull ? 268 : isZoom ? 228 : 356,
             left: "50%",
             transform: "translateX(-50%)",
-            width: 660,
-            height: 196,
+            width: isZoom || isFull ? 444 : 660,
+            height: isZoom || isFull ? 148 : 196,
             borderRadius: 14,
             overflow: "hidden",
             border: `2.5px solid ${activeKill ? "#00E59B" : activeDeath ? "#FF4655" : "rgba(255,255,255,0.28)"}`,
             boxShadow: "0 10px 28px rgba(0,0,0,0.8)",
-            backgroundColor: "rgba(7,10,19,0.7)",
+            backgroundColor: "rgba(7,10,19,0.78)",
             zIndex: 35,
           }}
         >
-          <div style={{ width: 1920, height: 1080, transform: "translate(-1455px, -68px) scale(1.10)", transformOrigin: "top left" }}>
+          <div
+            style={{
+              width: 1920,
+              height: 1080,
+              transform: isZoom || isFull
+                ? "translate(-1455px, -68px) scale(0.96)"
+                : "translate(-1455px, -68px) scale(1.10)",
+              transformOrigin: "top left",
+            }}
+          >
             <OffthreadVideo
               src={staticFile(clipFile)}
               muted
@@ -226,25 +241,9 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
         </div>
       )}
 
-      {/* Main crisp 16:9 gameplay window */}
-      <AbsoluteFill
-        style={{
-          justifyContent: "center",
-          alignItems: "center",
-          transform: `translate(${shakeX}px, ${shakeY}px)`,
-        }}
-      >
-        <div
-          style={{
-            width: 1080,
-            height: 608,
-            borderTop: `4px solid ${borderColor}`,
-            borderBottom: `4px solid ${borderColor}`,
-            overflow: "hidden",
-            position: "relative",
-            boxShadow: "0 20px 60px rgba(0,0,0,0.92)",
-          }}
-        >
+      {/* Main crisp gameplay window (classic 1080x608 / zoom 1080x1180 / fullscreen 1080x1920) */}
+      {isFull ? (
+        <AbsoluteFill style={{ transform: `translate(${shakeX}px, ${shakeY}px)` }}>
           <div
             style={{
               width: "100%",
@@ -256,27 +255,66 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
             <OffthreadVideo
               src={staticFile(clipFile)}
               muted={Boolean(audioFile)}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center center" }}
             />
           </div>
           {flashBg !== "transparent" && (
             <div style={{ position: "absolute", inset: 0, backgroundColor: flashBg, pointerEvents: "none" }} />
           )}
-        </div>
-      </AbsoluteFill>
+        </AbsoluteFill>
+      ) : (
+        <AbsoluteFill
+          style={{
+            justifyContent: isZoom ? "flex-start" : "center",
+            alignItems: "center",
+            paddingTop: isZoom ? 448 : 0,
+            transform: `translate(${shakeX}px, ${shakeY}px)`,
+          }}
+        >
+          <div
+            style={{
+              width: 1080,
+              height: isZoom ? 1180 : 608,
+              borderTop: `4px solid ${borderColor}`,
+              borderBottom: `4px solid ${borderColor}`,
+              overflow: "hidden",
+              position: "relative",
+              boxShadow: "0 20px 60px rgba(0,0,0,0.92)",
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                height: "100%",
+                transform: `scale(${zoom})`,
+                filter: inDeathGray ? "grayscale(1) contrast(1.12)" : undefined,
+              }}
+            >
+              <OffthreadVideo
+                src={staticFile(clipFile)}
+                muted={Boolean(audioFile)}
+                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center center" }}
+              />
+            </div>
+            {flashBg !== "transparent" && (
+              <div style={{ position: "absolute", inset: 0, backgroundColor: flashBg, pointerEvents: "none" }} />
+            )}
+          </div>
+        </AbsoluteFill>
+      )}
 
       {/* Top Hook Header (pops right after cold-open!) */}
       {showBadge && (
         <div
           style={{
             position: "absolute",
-            top: 165,
+            top: isZoom || isFull ? 82 : 165,
             left: 24,
             right: 24,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 12,
+            gap: 10,
             transform: `scale(${0.82 + badgePop * 0.18})`,
             zIndex: 45,
           }}
@@ -286,8 +324,8 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
               background: "#FFE600",
               color: "#070A13",
               fontFamily: "'Impact', 'Arial Black', sans-serif",
-              fontSize: 44,
-              padding: "8px 26px",
+              fontSize: isZoom || isFull ? 40 : 44,
+              padding: isZoom || isFull ? "6px 22px" : "8px 26px",
               borderRadius: 10,
               border: "4px solid #000000",
               boxShadow: "0 6px 0 #000000",
@@ -329,7 +367,7 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
       <div
         style={{
           position: "absolute",
-          top: 582,
+          top: isFull ? 430 : isZoom ? 386 : 582,
           left: 36,
           right: 36,
           display: "flex",
@@ -390,10 +428,10 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
         <div
           style={{
             position: "absolute",
-            left: 44,
-            top: 1278,
-            width: 196,
-            height: 250,
+            left: isZoom || isFull ? 24 : 44,
+            top: isZoom || isFull ? 1260 : 1278,
+            width: isZoom || isFull ? 168 : 196,
+            height: isZoom || isFull ? 220 : 250,
             zIndex: 42,
             pointerEvents: "none",
           }}
@@ -405,13 +443,13 @@ export const EggwickV2Short9x16: React.FC<Record<string, unknown>> = (rawProps) 
             deathDt={recentDeath ? t - recentDeath.t : undefined}
             killCount={killsSoFar}
             deathCount={deathsSoFar}
-            size={172}
+            size={isZoom || isFull ? 148 : 172}
           />
         </div>
       )}
 
       {/* Word-Level Karaoke Captions (with masked swears) */}
-      <KaraokeCaption words={words} bottomPx={220} fontSize={64} />
+      <KaraokeCaption words={words} bottomPx={isZoom || isFull ? 290 : 220} fontSize={isZoom || isFull ? 58 : 64} />
         </AbsoluteFill>
       </Sequence>
 
