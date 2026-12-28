@@ -185,6 +185,22 @@ MATCH_OVERRIDES = {
         "keiVibe": "chill_zen",
         "keiOutfitPack": "w2",
     },
+    "M49_BIND26": {
+        "hookTitle": "26/11 & CLUTCH ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Spike.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m49_hush_bind_26k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w3",
+    },
+    "M50_SUMMIT30": {
+        "hookTitle": "30 KILLS & 50% HS ON SUMMIT — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Queima.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m50_hush_summit_30k_16x9.mp4",
+        "keiVibe": "throwback_vault",
+        "keiOutfitPack": "w3",
+    },
 }
 
 

@@ -110,14 +110,27 @@ BATCH_8 = [
 ]
 
 
+BATCH_9 = [
+    ("M49", 15, "b9_m49_c15", "26K BIND: HUSH 4K",            "music/Velocity_Spike.mp3"),
+    ("M49", 4,  "b9_m49_c04", "3K ON BIND... THEN KARMA",     "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M49", 13, "b9_m49_c13", "26K BIND: HUSH 3K",            "music/Asfalto_Queima.mp3"),
+    ("M50", 11, "b9_m50_c11", "30-KILL SUMMIT: HUSH 4K",      "music/Full_Throttle_Logic.mp3"),
+    ("M50", 6,  "b9_m50_c06", "30K SUMMIT: FAST 2K",          "music/Asfalto_Quente.mp3"),
+    ("M50", 2,  "b9_m50_c02", "CLEAN 2K ON SUMMIT",           "music/Before_the_Match.mp3"),
+    ("M50", 29, "b9_m50_c29", "30K SUMMIT: 2K HOLD",          "music/Velocity_Spike.mp3"),
+    ("M50", 17, "b9_m50_c17", "HUSH 2K ON SUMMIT",            "music/Asfalto_Queima.mp3"),
+]
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8"], default="1")
+    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9"], default="1")
+    parser.add_argument("--outfit-pack", choices=["w1", "w2", "w3"], default=None, help="Override Kei wardrobe pack for all clips in batch")
     parser.add_argument("--skip-existing-prep", action="store_true", help="Reuse clips whose .mp4, _mix.wav, and _props.json already exist")
     parser.add_argument("--skip-existing-render", action="store_true", help="Skip Remotion render if output MP4 already exists (>2MB)")
     args = parser.parse_args()
-    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8}
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8, "9": BATCH_9}
     jobs = batches[args.batch]
 
     t_all = time.time()
@@ -130,11 +143,14 @@ def main():
             print(f"[REUSE_PROPS] {tag}", flush=True)
         else:
             print(f"\n[PREP] {match} clip[{idx}] -> {tag}", flush=True)
-            res = subprocess.run([
+            cmd = [
                 sys.executable, str(PROJ / "scripts" / "build_eggwick_v2_short.py"),
                 "--match", match, "--clip-idx", str(idx), "--tag", tag,
                 "--badge", badge, "--bgm", bgm, "--model", "small", "--language", "en",
-            ], cwd=str(PROJ))
+            ]
+            if args.outfit_pack:
+                cmd.extend(["--outfit-pack", args.outfit_pack])
+            res = subprocess.run(cmd, cwd=str(PROJ))
             if res.returncode != 0:
                 print(f"[PREP_ERR] {tag}", flush=True)
                 continue

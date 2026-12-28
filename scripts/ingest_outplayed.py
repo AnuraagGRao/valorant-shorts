@@ -321,8 +321,8 @@ def process_match(
         "isVictory": is_victory,
         "videoFile": f"y_clips/op_{tag}.mp4",
         "videoDurSec": round(final_dur, 2),
-        "outroSec": 4.8,
-        "totalDurSec": round(final_dur + 4.8, 2),
+        "outroSec": 6.4,
+        "totalDurSec": round(final_dur + 6.4, 2),
         "stats": {
             "kills": kills_stat,
             "deaths": deaths_stat,

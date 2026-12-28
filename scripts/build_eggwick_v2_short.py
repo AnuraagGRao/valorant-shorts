@@ -66,6 +66,7 @@ def main():
     parser.add_argument("--allow-non-comp", action="store_true", help="Bypass comp-only / no-Deathmatch guard")
     parser.add_argument("--outro-sec", type=float, default=3.0, help="Animated Kei LIKE/SHARE/SUB outro duration (0 to disable)")
     parser.add_argument("--kei-vibe", choices=["hype_ace", "chill_zen", "throwback_vault", "tilt_chaos"], default=None, help="Override Kei pose/outfit vibe")
+    parser.add_argument("--outfit-pack", choices=["w1", "w2", "w3"], default=None, help="Override Kei wardrobe pack (w1, w2, w3)")
     parser.add_argument("--recap-label", type=str, default=None, help="Headline for linked 16:9 full-match recap (e.g. 'FULL 34K SUNSET MATCH')")
     parser.add_argument("--outro-line", type=str, default=None, help="Optional Kei speech line on the outro card")
     args = parser.parse_args()
@@ -174,6 +175,7 @@ def main():
         "silenceWindows": silence_windows,
         "showKillfeedPip": True,
         "keiVibe": resolved_vibe,
+        **({"keiOutfitPack": args.outfit_pack} if args.outfit_pack else {}),
         **({"recapLabel": auto_recap_label} if auto_recap_label else {}),
         **({"outroLine": args.outro_line} if args.outro_line else {}),
         **({"deathFreezeSec": death_freeze} if death_freeze is not None else {}),
