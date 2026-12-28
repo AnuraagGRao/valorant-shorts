@@ -12,6 +12,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from video_encode import h264_encode_args
+
 PROJ = Path(r"z:\Coding\Weekend Stuff\valorant-shorts")
 SLICE_DIR = Path(r"Y:\valorant-work\vod_pilot\gqNEKiN-wSw_slices")
 WORK_DIR = Path(r"Y:\valorant-work\vod_pilot\s99_build")
@@ -63,7 +65,7 @@ def main():
             cmd += ["-t", f"{dur_sec:.2f}"]
         cmd += [
             "-vf", vf,
-            "-c:v", "libx264", "-preset", "fast", "-crf", "19",
+            *h264_encode_args(cq=19, preset="p4"),
             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
             str(seg),

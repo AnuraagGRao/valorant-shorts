@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 from ingest_outplayed import AGENT_NAMES, MAP_NAMES, is_comp_eligible_match, load_all_matches
+from video_encode import h264_encode_args, remotion_hw_args
 
 PROJ = Path(r"z:\Coding\Weekend Stuff\valorant-shorts")
 CLIPS_DIR = Path(r"Y:\valorant-work\clips")
@@ -101,7 +102,7 @@ def main():
         "-ss", f"{ss:.3f}", "-t", f"{dur:.3f}", "-i", str(src),
         "-map", "0:v:0", "-map", "0:a:0", "-map", "0:a:1", "-map", "0:a:2",
         "-vf", "fps=60,scale=1920:1080,eq=contrast=1.08:saturation=1.18:brightness=0.01,format=yuv420p",
-        "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+        *h264_encode_args(cq=18, preset="p4"),
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
         str(out_mp4),
     ], check=True)
@@ -203,7 +204,7 @@ def main():
         out_short = OUT_DIR / f"ewv2_{args.tag}_9x16.mp4"
         res = subprocess.run([
             "npx.cmd", "remotion", "render", str(BUNDLE_DIR), "EggwickV2Short9x16", str(out_short),
-            f"--props={props_p}", "--overwrite", "--concurrency=3", "--timeout=120000",
+            f"--props={props_p}", "--overwrite", *remotion_hw_args(concurrency=6), "--timeout=120000",
         ], cwd=str(PROJ), capture_output=True, text=True)
         if res.returncode != 0:
             print(f"[RENDER_ERR] {res.stderr[-800:]}", flush=True)

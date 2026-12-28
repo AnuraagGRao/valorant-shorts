@@ -13,6 +13,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from video_encode import h264_encode_args
+
 BACKUP_ROOT = Path(r"Y:\Videos\Outplayed\Outplayed\outplayed-backup")
 LIVE_LOG_DIR = Path(os.environ.get("LOCALAPPDATA", "")) / "Overwolf" / "Log" / "Apps" / "Outplayed"
 OUT_CLIPS_DIR = Path(r"Y:\valorant-work\clips")
@@ -259,7 +261,7 @@ def process_match(
                 "-map", "0:v:0", "-map", "0:a:0",
                 "-vf", "fps=60,scale=1920:1080,eq=contrast=1.06:saturation=1.14:brightness=0.01,format=yuv420p",
                 "-af", "acompressor=threshold=-20dB:ratio=2.8:attack=5:release=120:makeup=1.5,alimiter=limit=0.92",
-                "-c:v", "libx264", "-preset", "fast", "-crf", "19",
+                *h264_encode_args(cq=19, preset="p4"),
                 "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
                 str(seg_out),
             ]
@@ -362,7 +364,10 @@ def main():
     parser.add_argument("--skip-solo-deaths", action="store_true")
     parser.add_argument("--tag-override", type=str, default=None, help="Custom output tag (single match only, prevents index collisions)")
     parser.add_argument("--allow-non-comp", action="store_true", help="Bypass bomb/comp-only filter (blocks Deathmatch by default)")
+    parser.add_argument("--cpu", action="store_true", help="Force CPU libx264 encoding instead of NVENC")
     args = parser.parse_args()
+    if args.cpu:
+        os.environ["FORCE_CPU_ENCODE"] = "1"
 
     data, source_summary = load_all_matches()
     print(f"Using sources: {source_summary}", flush=True)

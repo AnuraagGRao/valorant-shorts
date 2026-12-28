@@ -5,6 +5,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from video_encode import remotion_hw_args
+
 PROJ = Path(r"z:\Coding\Weekend Stuff\valorant-shorts")
 CLIPS_DIR = Path(r"Y:\valorant-work\clips")
 BUNDLE_DIR = Path(r"Y:\valorant-work\bundle_op")
@@ -249,7 +251,7 @@ def ensure_bundle(rebuild: bool = False):
     return True
 
 
-def render_match(tag: str):
+def render_match(tag: str, concurrency: int = 6):
     manifest_p = CLIPS_DIR / f"op_{tag}.json"
     if not manifest_p.exists():
         print(f"[MISS] {manifest_p} not found", flush=True)
@@ -274,7 +276,7 @@ def render_match(tag: str):
     res = subprocess.run(
         [
             "npx.cmd", "remotion", "render", str(BUNDLE_DIR), "MatchRecap16x9", str(out_p),
-            f"--props={props_tmp}", "--overwrite", "--concurrency=3", "--timeout=120000",
+            f"--props={props_tmp}", "--overwrite", *remotion_hw_args(concurrency=concurrency), "--timeout=120000",
         ],
         cwd=str(PROJ),
         capture_output=True,
@@ -303,12 +305,13 @@ def main():
     parser.add_argument("--matches", nargs="+", default=["M03", "M11"])
     parser.add_argument("--rebuild-bundle", action="store_true")
     parser.add_argument("--cleanup", action="store_true")
+    parser.add_argument("--concurrency", type=int, default=6, help="Remotion render concurrency (default: 6)")
     args = parser.parse_args()
 
     t_all = time.time()
     if not ensure_bundle(rebuild=args.rebuild_bundle):
         return
-    ok = sum(1 for m in args.matches if render_match(m.upper()))
+    ok = sum(1 for m in args.matches if render_match(m.upper(), concurrency=args.concurrency))
     if args.cleanup and BUNDLE_DIR.exists():
         shutil.rmtree(BUNDLE_DIR, ignore_errors=True)
     print(f"DONE_OP_RENDER {ok}/{len(args.matches)} in {time.time()-t_all:.1f}s", flush=True)

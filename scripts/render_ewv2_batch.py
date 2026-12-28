@@ -12,6 +12,8 @@ import sys
 import time
 from pathlib import Path
 
+from video_encode import remotion_hw_args
+
 PROJ = Path(r"z:\Coding\Weekend Stuff\valorant-shorts")
 CLIPS_DIR = Path(r"Y:\valorant-work\clips")
 BUNDLE_DIR = Path(r"Y:\valorant-work\bundle_ewv2")
@@ -142,6 +144,7 @@ def main():
     parser.add_argument("--framing", choices=["classic", "zoom", "fullscreen"], default=None, help="Shorts gameplay framing mode")
     parser.add_argument("--skip-existing-prep", action="store_true", help="Reuse clips whose .mp4, _mix.wav, and _props.json already exist")
     parser.add_argument("--skip-existing-render", action="store_true", help="Skip Remotion render if output MP4 already exists (>2MB)")
+    parser.add_argument("--concurrency", type=int, default=6, help="Remotion render concurrency (default: 6)")
     args = parser.parse_args()
     batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8, "9": BATCH_9, "10": BATCH_10}
     jobs = batches[args.batch]
@@ -203,7 +206,7 @@ def main():
         print(f"[RENDER_START] {tag} ({dur:.2f}s) -> {out_p.name}", flush=True)
         r = subprocess.run([
             "npx.cmd", "remotion", "render", str(BUNDLE_DIR), "EggwickV2Short9x16", str(out_p),
-            f"--props={props_p}", "--overwrite", "--concurrency=3", "--timeout=120000",
+            f"--props={props_p}", "--overwrite", *remotion_hw_args(concurrency=args.concurrency), "--timeout=120000",
         ], cwd=str(PROJ), capture_output=True, text=True)
         if r.returncode != 0:
             print(f"[RENDER_ERR] {tag}: {r.stderr[-600:]}", flush=True)
