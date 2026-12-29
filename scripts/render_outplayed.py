@@ -251,6 +251,56 @@ MATCH_OVERRIDES = {
         "keiVibe": "chill_zen",
         "keiOutfitPack": "w3",
     },
+    # OP12 (Dec 29 Trio)
+    "M44_ABYSS27": {
+        "hookTitle": "74% HEADSHOTS & CLUTCH ON ABYSS — WIN OR LOSE?",
+        "bgmFile": "music/Midnight_at_the_Bamboo_Gate.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m44_hush_abyss_27k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w3",
+    },
+    "M43_CORRODE27": {
+        "hookTitle": "27 KILLS ON CORRODE — WIN OR LOSE?",
+        "bgmFile": "music/Hardline_Extraction.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m43_hush_corrode_27k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+        "keiOutfitPack": "w3",
+    },
+    "M61_BIND23": {
+        "hookTitle": "61% HEADSHOTS ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/Top_Row_Velocity.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m61_hush_bind_23k_16x9.mp4",
+        "keiVibe": "throwback_vault",
+        "keiOutfitPack": "w3",
+    },
+    # OP13 (Dec 23-28 Trio)
+    "M57_SUMMIT26": {
+        "hookTitle": "65% HS & 26 KILLS ON SUMMIT — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Of_A_Cloud.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m57_hush_summit_26k_16x9.mp4",
+        "keiVibe": "chill_zen",
+        "keiOutfitPack": "w3",
+    },
+    "M00_SUMMIT23": {
+        "hookTitle": "23/13 & 52% HS ON SUMMIT — WIN OR LOSE?",
+        "bgmFile": "music/White_Hot_Velocity.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m00_hush_summit_23k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w3",
+    },
+    "M01_BIND23B": {
+        "hookTitle": "23/13 HUSH ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/After_the_Power_Dies.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m01b_hush_bind_23k_16x9.mp4",
+        "keiVibe": "throwback_vault",
+        "keiOutfitPack": "w3",
+    },
 }
 
 

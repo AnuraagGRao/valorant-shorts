@@ -1468,6 +1468,92 @@ EWV2_BATCH_11 = [
 ]
 
 
+OUTPLAYED_BATCH_12 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m44_hush_abyss_27k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m44_abyss_27k_w3.jpg",
+        "title": "74% HS & Clutch on Abyss (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 27/15/3 Hush game on Abyss (2026-12-29, 74% HS, 1 clutch) "
+            "featuring Week 3 Tactical Jacket Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #abyss #valorantclips #headshot #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "abyss", "74% hs", "full match recap", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m43_hush_corrode_27k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m43_corrode_27k_w3.jpg",
+        "title": "27 Kills on Corrode (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 27/18/7 Hush game on Corrode (2026-12-29, 48% HS) "
+            "featuring Week 3 Rainy Street Trench Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #corrode #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "corrode", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m61_hush_bind_23k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m61_bind_23k_w3.jpg",
+        "title": "61% HS on Bind (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 23/15/7 Hush game on Bind (2026-12-29, 61% HS) "
+            "featuring Week 3 Awards Gala Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #bind #valorantclips #headshot #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "bind", "61% hs", "full match recap", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+
+OUTPLAYED_BATCH_13 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m57_hush_summit_26k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m57_summit_26k_w3.jpg",
+        "title": "65% HS & 26 Kills on Summit (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 26/13/6 Hush game on Summit (2026-12-28, 65% HS) "
+            "featuring Week 3 Summer Café Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #summit #valorantclips #headshot #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "summit", "65% hs", "full match recap", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m00_hush_summit_23k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m00_summit_23k_w3.jpg",
+        "title": "23/13 & 52% HS on Summit (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 23/13/3 Hush game on Summit (2026-12-23, 52% HS) "
+            "featuring Week 3 Tactical Jacket Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #summit #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "summit", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m01b_hush_bind_23k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m01b_bind_23k_w3.jpg",
+        "title": "23/13 Hush on Bind (Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 23/13/5 Hush game on Bind (2026-12-23, 43% HS) "
+            "featuring Week 3 Awards Gala Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #bind #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "bind", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+
 def locate_client_secret(explicit_path: str | None) -> Path:
     if explicit_path:
         p = Path(explicit_path)
@@ -1636,6 +1722,8 @@ def main():
     parser.add_argument("--batch-op9", action="store_true", help="Upload OP9 (M49 Bind 26K, M50 Summit 30K) w/ Week 3 Kei + Like/Share/Sub outro + censor pass")
     parser.add_argument("--batch-op10", action="store_true", help="Upload OP10 (M07 Bind 27K, M05 Summit 26K, M13 Lotus 24K) w/ Week 3 Kei + Like/Share/Sub outro")
     parser.add_argument("--batch-op11", action="store_true", help="Upload OP11 (M60 Reyna Sunset 42K, M40 Hush Haven 35K, M41 Hush Bind 30K) w/ Week 3 Kei + Like/Share/Sub outro")
+    parser.add_argument("--batch-op12", action="store_true", help="Upload OP12 (M44 Abyss 74%% HS, M43 Corrode 27K, M61 Bind 61%% HS) w/ Week 3 Kei + Like/Share/Sub outro")
+    parser.add_argument("--batch-op13", action="store_true", help="Upload OP13 (M57 Summit 65%% HS, M00 Summit 23K, M01 Bind 23K) w/ Week 3 Kei + Like/Share/Sub outro")
     parser.add_argument("--batch-ewv2-b9", action="store_true", help="Upload 8 Dec 28 Batch 9 Shorts (M49 Bind + M50 Summit, Week 3 Kei outro)")
     parser.add_argument("--batch-ewv2-b10", action="store_true", help="Upload 8 Batch 10 zoomed Shorts (M07/M05/M13, Week 3 Kei outro)")
     parser.add_argument("--batch-ewv2-b11", action="store_true", help="Upload 8 Batch 11 zoomed Shorts (M60/M40/M41, Week 3 Kei outro + new music)")
@@ -1711,7 +1799,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_op11 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10 or args.batch_ewv2_b11:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_op11 or args.batch_op12 or args.batch_op13 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10 or args.batch_ewv2_b11:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -1731,6 +1819,8 @@ def main():
             else OUTPLAYED_BATCH_9 if args.batch_op9
             else OUTPLAYED_BATCH_10 if args.batch_op10
             else OUTPLAYED_BATCH_11 if args.batch_op11
+            else OUTPLAYED_BATCH_12 if args.batch_op12
+            else OUTPLAYED_BATCH_13 if args.batch_op13
             else EWV2_M03_BATCH if args.batch_ewv2
             else EWV2_BATCH_2 if args.batch_ewv2_b2
             else EWV2_BATCH_3 if args.batch_ewv2_b3
