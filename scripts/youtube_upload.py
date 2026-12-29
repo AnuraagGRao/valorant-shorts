@@ -1639,6 +1639,7 @@ def main():
     parser.add_argument("--batch-ewv2-b9", action="store_true", help="Upload 8 Dec 28 Batch 9 Shorts (M49 Bind + M50 Summit, Week 3 Kei outro)")
     parser.add_argument("--batch-ewv2-b10", action="store_true", help="Upload 8 Batch 10 zoomed Shorts (M07/M05/M13, Week 3 Kei outro)")
     parser.add_argument("--batch-ewv2-b11", action="store_true", help="Upload 8 Batch 11 zoomed Shorts (M60/M40/M41, Week 3 Kei outro + new music)")
+    parser.add_argument("--auto-link", action="store_true", help="Auto-link uploaded Shorts with related_video_id/title via Playwright Studio profile")
     parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
     parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
     parser.add_argument("--video-id", type=str, default=None, help="Existing YouTube video ID to update or set --thumbnail on")
@@ -1756,6 +1757,10 @@ def main():
                 tp = Path(item["thumbnail"])
                 youtube.thumbnails().set(videoId=res["id"], media_body=MediaFileUpload(str(tp), mimetype="image/jpeg")).execute()
                 print(f"[OK] Set thumbnail for {res['id']} <- {tp.name}", flush=True)
+            if item.get("related_video_id"):
+                res["related_video_id"] = item["related_video_id"]
+            if item.get("related_video_title"):
+                res["related_video_title"] = item["related_video_title"]
             results.append(res)
     elif args.file:
         if not args.title:
@@ -1779,6 +1784,27 @@ def main():
     print(f"\n=== UPLOAD COMPLETE ({len(results)} video(s)) ===")
     for r in results:
         print(f"  - {r['title']} -> {r['url']} (privacy: {r['privacy']})")
+
+    if args.auto_link:
+        link_items = [
+            {
+                "short_id": r["id"],
+                "target_id": r.get("related_video_id", ""),
+                "target_title": r.get("related_video_title", ""),
+            }
+            for r in results
+            if r.get("related_video_id") or r.get("related_video_title")
+        ]
+        if link_items:
+            import subprocess
+            import sys
+            link_map_path = SECRETS_DIR / "last_link_map.json"
+            link_map_path.write_text(json.dumps(link_items, indent=2), encoding="utf-8")
+            linker = Path(__file__).resolve().parent / "link_related_videos.py"
+            print(f"\n[*] Auto-linking {len(link_items)} Short(s) via {linker.name}...", flush=True)
+            subprocess.run([sys.executable, str(linker), "--map", str(link_map_path)], check=False)
+        else:
+            print("\n[*] --auto-link skipped: no items carried related_video_id/title.", flush=True)
 
 
 if __name__ == "__main__":
