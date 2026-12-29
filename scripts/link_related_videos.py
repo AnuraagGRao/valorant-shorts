@@ -175,7 +175,7 @@ def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bo
     print(f"\n[*] {short_id} -> '{target_title}'", flush=True)
     cdp.send("Page.navigate", {"url": edit_url})
 
-    # Wait for Related video button or login redirect
+    # Wait for YouTube Studio's ytcp-shorts-content-links-picker (or login redirect)
     deadline = time.time() + 30.0
     rel_state = None
     while time.time() < deadline:
@@ -183,9 +183,8 @@ def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bo
             """(() => {
               const href = location.href;
               if (href.includes('accounts.google.com')) return {state: 'login'};
-              const btns = Array.from(document.querySelectorAll('button, [role="button"]'));
-              const rel = btns.find(b => /^Related video\\b/i.test((b.getAttribute('aria-label') || b.innerText || '').trim()));
-              if (rel) return {state: 'ready', label: (rel.getAttribute('aria-label') || rel.innerText || '').trim()};
+              const picker = document.querySelector('ytcp-shorts-content-links-picker');
+              if (picker) return {state: 'ready', label: (picker.innerText || '').trim()};
               return {state: 'loading', href};
             })()"""
         )
@@ -200,27 +199,29 @@ def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bo
         time.sleep(0.6)
 
     if not rel_state:
-        raise TimeoutError(f"Timed out waiting for Related video button on {edit_url}")
+        raise TimeoutError(f"Timed out waiting for ytcp-shorts-content-links-picker on {edit_url}")
 
-    if target_title in (rel_state.get("label") or ""):
+    if target_title.lower() in (rel_state.get("label") or "").lower():
         print(f"  [ALREADY_LINKED] {short_id}", flush=True)
         return "already_linked"
 
-    # Click Related video button
+    # Click the trigger inside ytcp-shorts-content-links-picker (supports Shadow DOM)
     clicked = cdp.eval_js(
         """(() => {
-          const btns = Array.from(document.querySelectorAll('button, [role="button"]'));
-          const rel = btns.find(b => /^Related video\\b/i.test((b.getAttribute('aria-label') || b.innerText || '').trim()));
-          if (!rel) return false;
-          rel.scrollIntoView({block: 'center'});
-          rel.click();
+          const picker = document.querySelector('ytcp-shorts-content-links-picker');
+          if (!picker) return false;
+          picker.scrollIntoView({block: 'center'});
+          const trigger = picker.querySelector('ytcp-dropdown-trigger, button, [role="button"], #trigger')
+            || (picker.shadowRoot && picker.shadowRoot.querySelector('ytcp-dropdown-trigger, button, [role="button"], #trigger'))
+            || picker;
+          trigger.click();
           return true;
         })()"""
     )
     if not clicked:
-        raise RuntimeError("Failed to click Related video button")
+        raise RuntimeError("Failed to click Related video picker")
 
-    # Wait for matching option (with search-input fallback for large libraries)
+    # Wait for matching card/option inside the pick dialog (with search fallback)
     target_json = json.dumps(target_title)
     deadline = time.time() + 18.0
     typed_search = False
@@ -229,14 +230,23 @@ def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bo
         res = cdp.eval_js(
             f"""(() => {{
               const needle = {target_json}.toLowerCase();
-              const opts = Array.from(document.querySelectorAll('[role="option"], ytcp-video-pick-dialog-contents ytcp-entity-card, tp-yt-paper-dialog [role="option"]'));
-              const hit = opts.find(o => ((o.getAttribute('aria-label') || o.innerText || '').toLowerCase().includes(needle)));
-              if (hit) {{
-                hit.scrollIntoView({{block: 'center'}});
+              const hits = [];
+              const walk = (root) => {{
+                for (const el of root.querySelectorAll('ytcp-entity-card, [role="option"], ytcp-video-list-cell-video')) {{
+                  const t = ((el.getAttribute && el.getAttribute('aria-label')) || el.innerText || '').toLowerCase();
+                  if (t.includes(needle)) hits.push(el);
+                }}
+                for (const el of root.querySelectorAll('*')) {{
+                  if (el.shadowRoot) walk(el.shadowRoot);
+                }}
+              }};
+              walk(document);
+              if (hits.length > 0) {{
+                hits[0].scrollIntoView({{block: 'center'}});
                 return 'found';
               }}
-              const dlg = document.querySelector('tp-yt-paper-dialog, ytcp-video-pick-dialog');
-              const inp = dlg ? dlg.querySelector('input') : null;
+              const dlg = document.querySelector('ytcp-video-pick-dialog, tp-yt-paper-dialog');
+              const inp = dlg ? (dlg.querySelector('input') || (dlg.shadowRoot && dlg.shadowRoot.querySelector('input'))) : null;
               return inp ? 'need_search' : 'waiting';
             }})()"""
         )
@@ -245,11 +255,11 @@ def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bo
             break
         if res == "need_search" and not typed_search:
             typed_search = True
-            q_json = json.dumps(target_title[:60])
+            q_json = json.dumps(target_title[:55])
             cdp.eval_js(
                 f"""(() => {{
-                  const dlg = document.querySelector('tp-yt-paper-dialog, ytcp-video-pick-dialog');
-                  const inp = dlg ? dlg.querySelector('input') : null;
+                  const dlg = document.querySelector('ytcp-video-pick-dialog, tp-yt-paper-dialog');
+                  const inp = dlg ? (dlg.querySelector('input') || (dlg.shadowRoot && dlg.shadowRoot.querySelector('input'))) : null;
                   if (!inp) return false;
                   inp.focus();
                   inp.value = {q_json};
@@ -271,8 +281,18 @@ def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bo
     opt_clicked = cdp.eval_js(
         f"""(() => {{
           const needle = {target_json}.toLowerCase();
-          const opts = Array.from(document.querySelectorAll('[role="option"], ytcp-video-pick-dialog-contents ytcp-entity-card, tp-yt-paper-dialog [role="option"]'));
-          const hit = opts.find(o => ((o.getAttribute('aria-label') || o.innerText || '').toLowerCase().includes(needle)));
+          let hit = null;
+          const walk = (root) => {{
+            if (hit) return;
+            for (const el of root.querySelectorAll('ytcp-entity-card, [role="option"], ytcp-video-list-cell-video')) {{
+              const t = ((el.getAttribute && el.getAttribute('aria-label')) || el.innerText || '').toLowerCase();
+              if (t.includes(needle)) {{ hit = el; return; }}
+            }}
+            for (const el of root.querySelectorAll('*')) {{
+              if (el.shadowRoot) walk(el.shadowRoot);
+            }}
+          }};
+          walk(document);
           if (!hit) return false;
           hit.click();
           return true;
@@ -281,15 +301,19 @@ def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bo
     if not opt_clicked:
         raise RuntimeError("Failed to click target option")
 
-    time.sleep(0.8)
+    time.sleep(0.9)
 
     # Click Save
     save_res = cdp.eval_js(
         """(() => {
-          const btn = document.querySelector('ytcp-button#save button, #save button')
+          const host = document.querySelector('ytcp-button#save');
+          const btn = (host && host.querySelector('button'))
+            || (host && host.shadowRoot && host.shadowRoot.querySelector('button'))
+            || host
             || Array.from(document.querySelectorAll('button')).find(b => (b.innerText || '').trim().toLowerCase() === 'save');
           if (!btn) return 'missing';
-          if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return 'disabled';
+          const dis = btn.disabled || btn.getAttribute('aria-disabled') === 'true' || (host && host.hasAttribute('disabled'));
+          if (dis) return 'disabled';
           btn.click();
           return 'clicked';
         })()"""
@@ -300,14 +324,15 @@ def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bo
     if save_res != "clicked":
         raise RuntimeError(f"Save button state: {save_res}")
 
-    # Wait for "Changes saved" confirmation
+    # Wait for "Changes saved" confirmation (or Save button returning disabled)
     deadline = time.time() + 20.0
     while time.time() < deadline:
         saved = cdp.eval_js(
             """(() => {
               const txt = (document.body.innerText || '').toLowerCase();
-              const btn = document.querySelector('ytcp-button#save button, #save button');
-              const dis = btn ? (btn.disabled || btn.getAttribute('aria-disabled') === 'true') : false;
+              const host = document.querySelector('ytcp-button#save');
+              const btn = host ? (host.querySelector('button') || (host.shadowRoot && host.shadowRoot.querySelector('button'))) : null;
+              const dis = btn ? (btn.disabled || btn.getAttribute('aria-disabled') === 'true') : (host ? host.hasAttribute('disabled') : false);
               return txt.includes('changes saved') || dis;
             })()"""
         )
@@ -347,6 +372,11 @@ def link_pairs(pairs: list[tuple[str, str, str]], headed: bool = False, dry_run:
         cdp = CDPClient(ws_url, timeout=25.0)
         cdp.send("Page.enable")
         cdp.send("Runtime.enable")
+        if not headed:
+            # Strip HeadlessChrome from UA so YouTube Studio doesn't serve the unsupported-browser interstitial.
+            ua = (cdp.eval_js("navigator.userAgent") or "").replace("HeadlessChrome", "Chrome")
+            if ua:
+                cdp.send("Network.setUserAgentOverride", {"userAgent": ua})
         for short_id, target_id, target_title in pairs:
             try:
                 status = link_one_short(cdp, short_id, target_title, dry_run=dry_run)
