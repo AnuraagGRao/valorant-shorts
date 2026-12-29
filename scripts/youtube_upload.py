@@ -1554,6 +1554,74 @@ OUTPLAYED_BATCH_13 = [
 ]
 
 
+EWV2_BATCH_12 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b12_m61_c19_9x16.mp4",
+        "title": "61% HS Bind: Hush 4K | Valorant #shorts",
+        "description": "4K highlight from a 23/15 (61% HS) Hush game on Bind (2026-12-29).\n\n#valorant #shorts #hush #bind #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "bind", "4k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "PeShEO_tV-4",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b12_m44_c12_9x16.mp4",
+        "title": "3K on Abyss... Then Karma | Valorant #shorts",
+        "description": "3K followed by instant karma from a 27/15 (74% HS) Hush game on Abyss (2026-12-29).\n\n#valorant #shorts #hush #abyss #3k #karma #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "abyss", "3k", "karma", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "PTqvAB3n4AY",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b12_m44_c24_9x16.mp4",
+        "title": "74% HS Abyss: Hush 3K | Valorant #shorts",
+        "description": "Crisp 3K from a 27/15 (74% HS) Hush match on Abyss (2026-12-29).\n\n#valorant #shorts #hush #abyss #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "abyss", "3k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "PTqvAB3n4AY",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b12_m44_c11_9x16.mp4",
+        "title": "0.8s Double on Abyss (74% HS Game) | Valorant #shorts",
+        "description": "Lightning 0.8s double kill from a 27/15 (74% HS) Hush game on Abyss (2026-12-29).\n\n#valorant #shorts #hush #abyss #2k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "abyss", "2k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "PTqvAB3n4AY",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b12_m43_c07_9x16.mp4",
+        "title": "27K Corrode: Hush 3K | Valorant #shorts",
+        "description": "Clean 3K from a 27/18 Hush match on Corrode (2026-12-29).\n\n#valorant #shorts #hush #corrode #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "corrode", "3k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "SryD2nNwajw",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b12_m57_c03_9x16.mp4",
+        "title": "65% HS Summit: Hush 3K | Valorant #shorts",
+        "description": "Clean 3K from a 26/13 (65% HS) Hush game on Summit (2026-12-28).\n\n#valorant #shorts #hush #summit #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "summit", "3k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "UkNWyND7Awk",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b12_m00_c18_9x16.mp4",
+        "title": "23K Summit: Hush 3K | Valorant #shorts",
+        "description": "Clean 3K from a 23/13 (52% HS) Hush game on Summit (2026-12-23).\n\n#valorant #shorts #hush #summit #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "summit", "3k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "781qmgyGb78",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b12_m01_c19_9x16.mp4",
+        "title": "23K Bind: Hush 3K | Valorant #shorts",
+        "description": "Clean 3K from a 23/13 Hush game on Bind (2026-12-23).\n\n#valorant #shorts #hush #bind #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "bind", "3k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "_XGUstv4tFQ",
+    },
+]
+
+
 def locate_client_secret(explicit_path: str | None) -> Path:
     if explicit_path:
         p = Path(explicit_path)
@@ -1727,6 +1795,7 @@ def main():
     parser.add_argument("--batch-ewv2-b9", action="store_true", help="Upload 8 Dec 28 Batch 9 Shorts (M49 Bind + M50 Summit, Week 3 Kei outro)")
     parser.add_argument("--batch-ewv2-b10", action="store_true", help="Upload 8 Batch 10 zoomed Shorts (M07/M05/M13, Week 3 Kei outro)")
     parser.add_argument("--batch-ewv2-b11", action="store_true", help="Upload 8 Batch 11 zoomed Shorts (M60/M40/M41, Week 3 Kei outro + new music)")
+    parser.add_argument("--batch-ewv2-b12", action="store_true", help="Upload 8 Batch 12 zoomed Shorts (OP12/OP13, Week 3 Kei outro + related_video_id)")
     parser.add_argument("--auto-link", action="store_true", help="Auto-link uploaded Shorts with related_video_id/title via Playwright Studio profile")
     parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
     parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
@@ -1799,7 +1868,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_op11 or args.batch_op12 or args.batch_op13 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10 or args.batch_ewv2_b11:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_op11 or args.batch_op12 or args.batch_op13 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10 or args.batch_ewv2_b11 or args.batch_ewv2_b12:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -1831,7 +1900,8 @@ def main():
             else EWV2_BATCH_8 if args.batch_ewv2_b8
             else EWV2_BATCH_9 if args.batch_ewv2_b9
             else EWV2_BATCH_10 if args.batch_ewv2_b10
-            else EWV2_BATCH_11
+            else EWV2_BATCH_11 if args.batch_ewv2_b11
+            else EWV2_BATCH_12
         )
         for item in batch:
             res = upload_video(
