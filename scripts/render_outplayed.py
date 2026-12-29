@@ -227,6 +227,30 @@ MATCH_OVERRIDES = {
         "keiVibe": "tilt_chaos",
         "keiOutfitPack": "w3",
     },
+    "M60_REYNA42": {
+        "hookTitle": "42 KILLS REYNA + 5K ACE — WIN OR LOSE?",
+        "bgmFile": "music/Severed_Power_Lines.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m60_reyna_sunset_42k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w3",
+    },
+    "M40_HAVEN35": {
+        "hookTitle": "35 KILLS & 2 CLUTCHES ON HAVEN — WIN OR LOSE?",
+        "bgmFile": "music/Unscheduled_Shutdown.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m40_hush_haven_35k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+        "keiOutfitPack": "w3",
+    },
+    "M41_BIND30": {
+        "hookTitle": "30 KILLS & CLUTCH ON BIND — WIN OR LOSE?",
+        "bgmFile": "music/Before_the_First_Move.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m41_hush_bind_30k_16x9.mp4",
+        "keiVibe": "chill_zen",
+        "keiOutfitPack": "w3",
+    },
 }
 
 
