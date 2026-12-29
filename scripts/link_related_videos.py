@@ -1,13 +1,13 @@
 r"""
 Automated YouTube Studio Shorts "Related Video" Linker (Kei OS // RadiCalzMad)
 
-Uses a dedicated, gitignored Playwright persistent Chrome profile
-(`secrets/studio_profile/`) so you only sign in to `RadiCalzMad` ONCE.
-After that, every Short batch links straight to its 16:9 recap in Studio with
+Uses real Google Chrome directly over CDP (`websocket-client`, NO Playwright / Node driver)
+with a dedicated, gitignored profile at `secrets/studio_profile/` so you sign in ONCE.
+After that, every Short batch links straight to its 16:9 recap in YouTube Studio with
 zero manual `chrome://inspect/#remote-debugging` toggles.
 
 Usage:
-  1. One-time login:
+  1. One-time login (opens normal Chrome window instantly):
      .venv\Scripts\python.exe scripts\link_related_videos.py --login
 
   2. Link Batch 11 preset:
@@ -25,8 +25,10 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -34,6 +36,12 @@ SECRETS_DIR = PROJECT_DIR / "secrets"
 PROFILE_DIR = SECRETS_DIR / "studio_profile"
 TOKEN_FILE = SECRETS_DIR / "youtube_token.json"
 EXPECTED_CHANNEL_ID = "UCXSuYk6Zxc4x4rbg1ZgFVJw"
+CDP_PORT = 9223
+
+CHROME_CANDIDATES = [
+    Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
+    Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
+]
 
 BATCH_11_LINKS = [
     ("rdvUfOjt1-8", "Do6todxaUXw", "42 Kills Reyna + 5K Ace on Sunset (Full Match) — Win or Lose? | Valorant"),
@@ -47,8 +55,14 @@ BATCH_11_LINKS = [
 ]
 
 
+def find_chrome() -> str:
+    for p in CHROME_CANDIDATES:
+        if p.exists():
+            return str(p)
+    raise FileNotFoundError("Google Chrome not found in standard Program Files paths.")
+
+
 def resolve_titles_via_api(video_ids: list[str]) -> dict[str, str]:
-    """Fetch exact video titles from YouTube Data API using saved OAuth token."""
     needed = [vid for vid in dict.fromkeys(video_ids) if re.fullmatch(r"[A-Za-z0-9_-]{11}", vid)]
     if not needed or not TOKEN_FILE.exists():
         return {}
@@ -69,124 +83,298 @@ def resolve_titles_via_api(video_ids: list[str]) -> dict[str, str]:
         return {}
 
 
-def launch_context(pw, headless: bool):
-    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
-    # Use installed real Google Chrome so Google Sign-In works cleanly without bundling Chromium.
-    return pw.chromium.launch_persistent_context(
-        user_data_dir=str(PROFILE_DIR),
-        channel="chrome",
-        headless=headless,
-        viewport={"width": 1366, "height": 900},
-        args=[
-            "--disable-blink-features=AutomationControlled",
-            "--no-first-run",
-            "--no-default-browser-check",
-        ],
-    )
+class CDPClient:
+    def __init__(self, ws_url: str, timeout: float = 20.0):
+        import websocket
+
+        self.ws = websocket.create_connection(ws_url, timeout=timeout, suppress_origin=True)
+        self._seq = 0
+
+    def send(self, method: str, params: dict | None = None) -> dict:
+        self._seq += 1
+        msg_id = self._seq
+        payload = {"id": msg_id, "method": method}
+        if params:
+            payload["params"] = params
+        self.ws.send(json.dumps(payload))
+        while True:
+            raw = self.ws.recv()
+            data = json.loads(raw)
+            if data.get("id") == msg_id:
+                if "error" in data:
+                    raise RuntimeError(f"CDP {method} error: {data['error']}")
+                return data.get("result", {})
+
+    def eval_js(self, expression: str):
+        res = self.send(
+            "Runtime.evaluate",
+            {"expression": expression, "returnByValue": True, "awaitPromise": True},
+        )
+        if "exceptionDetails" in res:
+            raise RuntimeError(f"JS error: {res['exceptionDetails']}")
+        return res.get("result", {}).get("value")
+
+    def close(self):
+        try:
+            self.ws.close()
+        except Exception:
+            pass
 
 
 def do_login() -> int:
-    from playwright.sync_api import sync_playwright
-
-    print(f"[*] Opening dedicated Chrome profile at: {PROFILE_DIR}", flush=True)
+    chrome = find_chrome()
+    PROFILE_DIR.mkdir(parents=True, exist_ok=True)
+    print(f"[*] Launching real Google Chrome with profile: {PROFILE_DIR}", flush=True)
     print(f"[*] Sign in to YouTube Studio for RadiCalzMad ({EXPECTED_CHANNEL_ID}).", flush=True)
-    with sync_playwright() as pw:
-        ctx = launch_context(pw, headless=False)
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        page.goto("https://studio.youtube.com/", wait_until="domcontentloaded", timeout=60000)
-        input("\n>>> Once YouTube Studio loads your RadiCalzMad dashboard, press ENTER here to save the session... ")
-        print(f"[OK] Current URL: {page.url}", flush=True)
-        ctx.close()
-    print("[OK] Session saved cleanly inside gitignored secrets/studio_profile/.", flush=True)
+    print("[*] Close that Chrome window (or press ENTER here) once Studio loads.", flush=True)
+
+    # Normal Chrome launch (no automation flags) so Google Sign-In works cleanly.
+    proc = subprocess.Popen(
+        [
+            chrome,
+            f"--user-data-dir={PROFILE_DIR}",
+            "--no-first-run",
+            "--no-default-browser-check",
+            "--new-window",
+            "https://studio.youtube.com/",
+        ]
+    )
+    try:
+        input("\n>>> Press ENTER once you're signed into RadiCalzMad in YouTube Studio... ")
+    except EOFError:
+        proc.wait()
+    if proc.poll() is None:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+    print("[OK] Dedicated Studio profile saved in gitignored secrets/studio_profile/.", flush=True)
     return 0
 
 
-def link_one_short(page, short_id: str, target_title: str, dry_run: bool = False) -> str:
+def wait_for_cdp(port: int, timeout: float = 15.0) -> str:
+    deadline = time.time() + timeout
+    url = f"http://127.0.0.1:{port}/json/list"
+    last_err = None
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(url, timeout=2) as r:
+                tabs = json.loads(r.read().decode("utf-8"))
+            for t in tabs:
+                if t.get("type") == "page" and t.get("webSocketDebuggerUrl"):
+                    return t["webSocketDebuggerUrl"]
+        except Exception as exc:
+            last_err = exc
+        time.sleep(0.4)
+    raise RuntimeError(f"Chrome CDP port {port} did not come up in {timeout}s: {last_err}")
+
+
+def link_one_short(cdp: CDPClient, short_id: str, target_title: str, dry_run: bool = False) -> str:
     edit_url = f"https://studio.youtube.com/video/{short_id}/edit"
     print(f"\n[*] {short_id} -> '{target_title}'", flush=True)
-    page.goto(edit_url, wait_until="domcontentloaded", timeout=45000)
+    cdp.send("Page.navigate", {"url": edit_url})
 
-    # Catch signed-out redirect early
-    if "accounts.google.com" in page.url:
-        raise RuntimeError(
-            "Studio session is signed out! Run:\n"
-            r"  .venv\Scripts\python.exe scripts\link_related_videos.py --login"
+    # Wait for Related video button or login redirect
+    deadline = time.time() + 30.0
+    rel_state = None
+    while time.time() < deadline:
+        info = cdp.eval_js(
+            """(() => {
+              const href = location.href;
+              if (href.includes('accounts.google.com')) return {state: 'login'};
+              const btns = Array.from(document.querySelectorAll('button, [role="button"]'));
+              const rel = btns.find(b => /^Related video\\b/i.test((b.getAttribute('aria-label') || b.innerText || '').trim()));
+              if (rel) return {state: 'ready', label: (rel.getAttribute('aria-label') || rel.innerText || '').trim()};
+              return {state: 'loading', href};
+            })()"""
         )
+        if info and info.get("state") == "login":
+            raise RuntimeError(
+                "Studio profile is signed out! Run:\n"
+                r"  .venv\Scripts\python.exe scripts\link_related_videos.py --login"
+            )
+        if info and info.get("state") == "ready":
+            rel_state = info
+            break
+        time.sleep(0.6)
 
-    related_btn = page.get_by_role("button", name=re.compile(r"^Related video\b", re.I)).first
-    related_btn.wait_for(state="visible", timeout=30000)
+    if not rel_state:
+        raise TimeoutError(f"Timed out waiting for Related video button on {edit_url}")
 
-    current_label = (related_btn.get_attribute("aria-label") or related_btn.inner_text() or "").strip()
-    if target_title in current_label:
+    if target_title in (rel_state.get("label") or ""):
         print(f"  [ALREADY_LINKED] {short_id}", flush=True)
         return "already_linked"
 
-    related_btn.click()
-    time.sleep(0.8)
+    # Click Related video button
+    clicked = cdp.eval_js(
+        """(() => {
+          const btns = Array.from(document.querySelectorAll('button, [role="button"]'));
+          const rel = btns.find(b => /^Related video\\b/i.test((b.getAttribute('aria-label') || b.innerText || '').trim()));
+          if (!rel) return false;
+          rel.scrollIntoView({block: 'center'});
+          rel.click();
+          return true;
+        })()"""
+    )
+    if not clicked:
+        raise RuntimeError("Failed to click Related video button")
 
-    # Try locating the option directly in the picker dialog
-    opt_pattern = re.compile(re.escape(target_title), re.I)
-    option = page.get_by_role("option", name=opt_pattern).first
-    if option.count() == 0 or not option.is_visible():
-        # Filter using the search input inside the picker dialog if present
-        search_box = page.locator("tp-yt-paper-dialog input, ytcp-video-pick-dialog input").first
-        if search_box.count() > 0:
-            search_box.click()
-            search_box.fill(target_title[:60])
-            time.sleep(1.2)
-        option = page.get_by_role("option", name=opt_pattern).first
+    # Wait for matching option (with search-input fallback for large libraries)
+    target_json = json.dumps(target_title)
+    deadline = time.time() + 18.0
+    typed_search = False
+    found_option = False
+    while time.time() < deadline:
+        res = cdp.eval_js(
+            f"""(() => {{
+              const needle = {target_json}.toLowerCase();
+              const opts = Array.from(document.querySelectorAll('[role="option"], ytcp-video-pick-dialog-contents ytcp-entity-card, tp-yt-paper-dialog [role="option"]'));
+              const hit = opts.find(o => ((o.getAttribute('aria-label') || o.innerText || '').toLowerCase().includes(needle)));
+              if (hit) {{
+                hit.scrollIntoView({{block: 'center'}});
+                return 'found';
+              }}
+              const dlg = document.querySelector('tp-yt-paper-dialog, ytcp-video-pick-dialog');
+              const inp = dlg ? dlg.querySelector('input') : null;
+              return inp ? 'need_search' : 'waiting';
+            }})()"""
+        )
+        if res == "found":
+            found_option = True
+            break
+        if res == "need_search" and not typed_search:
+            typed_search = True
+            q_json = json.dumps(target_title[:60])
+            cdp.eval_js(
+                f"""(() => {{
+                  const dlg = document.querySelector('tp-yt-paper-dialog, ytcp-video-pick-dialog');
+                  const inp = dlg ? dlg.querySelector('input') : null;
+                  if (!inp) return false;
+                  inp.focus();
+                  inp.value = {q_json};
+                  inp.dispatchEvent(new Event('input', {{bubbles: true}}));
+                  inp.dispatchEvent(new Event('change', {{bubbles: true}}));
+                  return true;
+                }})()"""
+            )
+        time.sleep(0.6)
 
-    option.wait_for(state="visible", timeout=15000)
+    if not found_option:
+        raise TimeoutError(f"Could not find picker option matching '{target_title}'")
+
     if dry_run:
         print(f"  [DRY_RUN] Found option matching '{target_title}' (not saving).", flush=True)
-        page.keyboard.press("Escape")
         return "dry_run_ok"
 
-    option.click()
-    time.sleep(0.6)
+    # Click the matching option
+    opt_clicked = cdp.eval_js(
+        f"""(() => {{
+          const needle = {target_json}.toLowerCase();
+          const opts = Array.from(document.querySelectorAll('[role="option"], ytcp-video-pick-dialog-contents ytcp-entity-card, tp-yt-paper-dialog [role="option"]'));
+          const hit = opts.find(o => ((o.getAttribute('aria-label') || o.innerText || '').toLowerCase().includes(needle)));
+          if (!hit) return false;
+          hit.click();
+          return true;
+        }})()"""
+    )
+    if not opt_clicked:
+        raise RuntimeError("Failed to click target option")
 
-    save_btn = page.get_by_role("button", name=re.compile(r"^Save$", re.I)).first
-    save_btn.wait_for(state="visible", timeout=10000)
-    if save_btn.is_disabled():
+    time.sleep(0.8)
+
+    # Click Save
+    save_res = cdp.eval_js(
+        """(() => {
+          const btn = document.querySelector('ytcp-button#save button, #save button')
+            || Array.from(document.querySelectorAll('button')).find(b => (b.innerText || '').trim().toLowerCase() === 'save');
+          if (!btn) return 'missing';
+          if (btn.disabled || btn.getAttribute('aria-disabled') === 'true') return 'disabled';
+          btn.click();
+          return 'clicked';
+        })()"""
+    )
+    if save_res == "disabled":
         print(f"  [NO_CHANGE] Save stayed disabled for {short_id}", flush=True)
         return "no_change"
+    if save_res != "clicked":
+        raise RuntimeError(f"Save button state: {save_res}")
 
-    save_btn.click()
-    page.get_by_text(re.compile(r"Changes saved", re.I)).first.wait_for(state="visible", timeout=20000)
-    print(f"  [SAVED] {short_id} -> {target_title}", flush=True)
-    return "saved"
+    # Wait for "Changes saved" confirmation
+    deadline = time.time() + 20.0
+    while time.time() < deadline:
+        saved = cdp.eval_js(
+            """(() => {
+              const txt = (document.body.innerText || '').toLowerCase();
+              const btn = document.querySelector('ytcp-button#save button, #save button');
+              const dis = btn ? (btn.disabled || btn.getAttribute('aria-disabled') === 'true') : false;
+              return txt.includes('changes saved') || dis;
+            })()"""
+        )
+        if saved:
+            print(f"  [SAVED] {short_id} -> {target_title}", flush=True)
+            return "saved"
+        time.sleep(0.5)
+    raise TimeoutError(f"Timed out waiting for Save confirmation on {short_id}")
 
 
-def link_pairs(pairs: list[tuple[str, str, str]], headless: bool = True, dry_run: bool = False) -> list[dict]:
-    from playwright.sync_api import sync_playwright
-
+def link_pairs(pairs: list[tuple[str, str, str]], headed: bool = False, dry_run: bool = False) -> list[dict]:
     if not PROFILE_DIR.exists():
         raise SystemExit(
             f"[ERR] No saved Studio profile at {PROFILE_DIR}.\n"
             r"Run one-time setup first: .venv\Scripts\python.exe scripts\link_related_videos.py --login"
         )
 
+    chrome = find_chrome()
+    args = [
+        chrome,
+        f"--user-data-dir={PROFILE_DIR}",
+        f"--remote-debugging-port={CDP_PORT}",
+        "--remote-allow-origins=*",
+        "--no-first-run",
+        "--no-default-browser-check",
+        "--window-size=1366,900",
+    ]
+    if not headed:
+        args.append("--headless=new")
+    args.append("about:blank")
+
+    proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    cdp = None
     results = []
-    with sync_playwright() as pw:
-        ctx = launch_context(pw, headless=headless)
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+    try:
+        ws_url = wait_for_cdp(CDP_PORT, timeout=15.0)
+        cdp = CDPClient(ws_url, timeout=25.0)
+        cdp.send("Page.enable")
+        cdp.send("Runtime.enable")
         for short_id, target_id, target_title in pairs:
             try:
-                status = link_one_short(page, short_id, target_title, dry_run=dry_run)
+                status = link_one_short(cdp, short_id, target_title, dry_run=dry_run)
                 results.append({"short_id": short_id, "target_id": target_id, "target_title": target_title, "status": status})
             except RuntimeError:
-                ctx.close()
                 raise
             except Exception as exc:
                 print(f"  [ERR] {short_id}: {exc}", flush=True)
                 results.append({"short_id": short_id, "target_id": target_id, "target_title": target_title, "status": f"error: {exc}"})
-        ctx.close()
+    finally:
+        if cdp:
+            try:
+                cdp.send("Browser.close")
+            except Exception:
+                pass
+            cdp.close()
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
     return results
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Auto-link YouTube Shorts Related Videos in Studio")
-    p.add_argument("--login", action="store_true", help="One-time interactive Google/YouTube Studio login into secrets/studio_profile/")
+    p = argparse.ArgumentParser(description="Auto-link YouTube Shorts Related Videos in Studio via Chrome CDP")
+    p.add_argument("--login", action="store_true", help="One-time normal Chrome login into secrets/studio_profile/")
     p.add_argument("--batch-b11", action="store_true", help="Link all 8 Batch 11 Shorts to their OP11 recaps")
     p.add_argument("--pair", action="append", default=[], help="SHORT_ID=TARGET_VIDEO_ID_OR_TITLE (repeatable)")
     p.add_argument("--map", type=str, default=None, help="JSON file of [{short_id, target_id?, target_title?}]")
@@ -207,26 +395,19 @@ def main() -> int:
     if args.map:
         items = json.loads(Path(args.map).read_text(encoding="utf-8"))
         for it in items:
-            sid = it["short_id"].strip()
-            tid = (it.get("target_id") or "").strip()
-            ttl = (it.get("target_title") or "").strip()
-            pairs.append((sid, tid, ttl))
+            pairs.append((it["short_id"].strip(), (it.get("target_id") or "").strip(), (it.get("target_title") or "").strip()))
 
     for raw in args.pair:
         if "=" not in raw:
             raise ValueError(f"Invalid --pair '{raw}' (expected SHORT_ID=TARGET)")
         sid, rhs = raw.split("=", 1)
         sid, rhs = sid.strip(), rhs.strip()
-        if re.fullmatch(r"[A-Za-z0-9_-]{11}", rhs):
-            pairs.append((sid, rhs, ""))
-        else:
-            pairs.append((sid, "", rhs))
+        pairs.append((sid, rhs, "") if re.fullmatch(r"[A-Za-z0-9_-]{11}", rhs) else (sid, "", rhs))
 
     if not pairs:
         print("Nothing to link. Use --login, --batch-b11, --pair, or --map.", flush=True)
         return 1
 
-    # Resolve missing titles via YouTube Data API
     missing_ids = [tid for _, tid, ttl in pairs if not ttl and tid]
     if missing_ids:
         title_map = resolve_titles_via_api(missing_ids)
@@ -236,7 +417,7 @@ def main() -> int:
     if unresolved:
         raise SystemExit(f"[ERR] Could not resolve target title for: {unresolved}")
 
-    results = link_pairs(pairs, headless=not args.headed, dry_run=args.dry_run)
+    results = link_pairs(pairs, headed=args.headed, dry_run=args.dry_run)
     ok = sum(1 for r in results if r["status"] in {"saved", "already_linked", "dry_run_ok"})
     print(f"\n=== LINK SUMMARY: {ok}/{len(results)} OK ===", flush=True)
     for r in results:
