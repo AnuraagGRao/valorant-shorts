@@ -184,17 +184,29 @@ BATCH_14 = [
 ]
 
 
+BATCH_15 = [
+    ("M34", 6,  "b15_m34_c06", "57% HS HAVEN: INSANE 4K",       "music/Turbo_Arcade_Runner.mp3"),
+    ("M34", 5,  "b15_m34_c05", "2K ON HAVEN... THEN KARMA",     "music/Velocity_Spike.mp3"),
+    ("M02", 16, "b15_m02_c16", "17K LOTUS: CLEAN 3K",           "music/Asfalto_Queima.mp3"),
+    ("M02", 9,  "b15_m02_c09", "2K ON LOTUS... THEN DEATH",     "music/Severed_Power_Lines.mp3"),
+    ("M06", 15, "b15_m06_c15", "2.3s DOUBLE ON LOTUS",          "music/Before_the_First_Move.mp3"),
+    ("M06", 9,  "b15_m06_c09", "CLEAN 2K HOLD ON LOTUS",        "music/Velocity_Of_A_Cloud.mp3"),
+    ("M52", 15, "b15_m52_c15", "3K ON HAVEN... THEN KARMA",     "music/Hardline_Extraction.mp3"),
+    ("M52", 8,  "b15_m52_c08", "5.0s DOUBLE ON HAVEN",          "music/Top_Row_Velocity.mp3"),
+]
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"], default="1")
+    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"], default="1")
     parser.add_argument("--outfit-pack", choices=["w1", "w2", "w3", "w4"], default=None, help="Override Kei wardrobe pack for all clips in batch")
     parser.add_argument("--framing", choices=["classic", "zoom", "fullscreen"], default=None, help="Shorts gameplay framing mode")
     parser.add_argument("--skip-existing-prep", action="store_true", help="Reuse clips whose .mp4, _mix.wav, and _props.json already exist")
     parser.add_argument("--skip-existing-render", action="store_true", help="Skip Remotion render if output MP4 already exists (>2MB)")
     parser.add_argument("--concurrency", type=int, default=6, help="Remotion render concurrency (default: 6)")
     args = parser.parse_args()
-    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8, "9": BATCH_9, "10": BATCH_10, "11": BATCH_11, "12": BATCH_12, "13": BATCH_13, "14": BATCH_14}
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8, "9": BATCH_9, "10": BATCH_10, "11": BATCH_11, "12": BATCH_12, "13": BATCH_13, "14": BATCH_14, "15": BATCH_15}
     jobs = batches[args.batch]
 
     t_all = time.time()
@@ -210,7 +222,7 @@ def main():
             cmd = [
                 sys.executable, str(PROJ / "scripts" / "build_eggwick_v2_short.py"),
                 "--match", match, "--clip-idx", str(idx), "--tag", tag,
-                "--badge", badge, "--bgm", bgm, "--model", "small", "--language", "en",
+                "--badge", badge, "--bgm", bgm, "--model", "auto", "--language", "en",
             ]
             if args.outfit_pack:
                 cmd.extend(["--outfit-pack", args.outfit_pack])

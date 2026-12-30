@@ -1900,6 +1900,74 @@ EWV2_BATCH_14 = [
 ]
 
 
+EWV2_BATCH_15 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b15_m34_c06_9x16.mp4",
+        "title": "57% HS Haven: Insane Hush 4K | Valorant #shorts",
+        "description": "4K in 13.0s from a 14/15 (57% HS, 1 clutch) Hush match on Haven (2026-12-27), Week 4 Kei + Censor v2.\n\n#valorant #shorts #hush #haven #4k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "haven", "4k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "BfVvtkkh2HQ",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b15_m34_c05_9x16.mp4",
+        "title": "2K on Haven... Then Karma | Valorant #shorts",
+        "description": "2K followed by karma from a 14/15 (57% HS, 1 clutch) Hush match on Haven (2026-12-27), Week 4 Kei + Censor v2.\n\n#valorant #shorts #hush #haven #2k #karma #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "haven", "2k", "karma", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "BfVvtkkh2HQ",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b15_m02_c16_9x16.mp4",
+        "title": "17K Lotus: Clean Hush 3K | Valorant #shorts",
+        "description": "Clean 3K from a 17/14 (47% HS) Hush match on Lotus (2026-12-23), Week 4 Kei + Censor v2.\n\n#valorant #shorts #hush #lotus #3k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "lotus", "3k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "lbEediUS4ao",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b15_m02_c09_9x16.mp4",
+        "title": "2K on Lotus... Then Death | Valorant #shorts",
+        "description": "2K followed by death from a 17/14 (47% HS) Hush match on Lotus (2026-12-23), Week 4 Kei + Censor v2.\n\n#valorant #shorts #hush #lotus #2k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "lotus", "2k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "lbEediUS4ao",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b15_m06_c15_9x16.mp4",
+        "title": "2.3s Double on Lotus (Hush) | Valorant #shorts",
+        "description": "Fast 2.3s 2K from a 17/15 (47% HS) Hush match on Lotus (2026-12-24), Week 4 Kei + Censor v2.\n\n#valorant #shorts #hush #lotus #2k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "lotus", "2k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "sE8HZsjBKK4",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b15_m06_c09_9x16.mp4",
+        "title": "Clean 2K Hold on Lotus (Hush) | Valorant #shorts",
+        "description": "Clean 4.6s 2K hold from a 17/15 (47% HS) Hush match on Lotus (2026-12-24), Week 4 Kei + Censor v2.\n\n#valorant #shorts #hush #lotus #2k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "lotus", "2k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "sE8HZsjBKK4",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b15_m52_c15_9x16.mp4",
+        "title": "3K on Haven... Then Karma | Valorant #shorts",
+        "description": "3K followed by karma from a 16/17 (38% HS) Hush match on Haven (2026-12-25), Week 4 Kei + Censor v2.\n\n#valorant #shorts #hush #haven #3k #karma #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "haven", "3k", "karma", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "BXj8_XccRLc",
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "ewv2_b15_m52_c08_9x16.mp4",
+        "title": "5.0s Double on Haven (Hush) | Valorant #shorts",
+        "description": "Fast 5.0s 2K from a 16/17 (38% HS) Hush match on Haven (2026-12-25), Week 4 Kei + Censor v2.\n\n#valorant #shorts #hush #haven #2k #radicalzmad",
+        "tags": ["valorant", "shorts", "hush", "haven", "2k", "radicalzmad"],
+        "is_short": True,
+        "related_video_id": "BXj8_XccRLc",
+    },
+]
+
+
 def locate_client_secret(explicit_path: str | None) -> Path:
     if explicit_path:
         p = Path(explicit_path)
@@ -2079,6 +2147,7 @@ def main():
     parser.add_argument("--batch-ewv2-b12", action="store_true", help="Upload 8 Batch 12 zoomed Shorts (OP12/OP13, Week 3 Kei outro + related_video_id)")
     parser.add_argument("--batch-ewv2-b13", action="store_true", help="Upload 8 Batch 13 zoomed Shorts (OP14 Chamber/Hush/Skye + related_video_id)")
     parser.add_argument("--batch-ewv2-b14", action="store_true", help="Upload 8 Batch 14 Week 4 Kei zoomed Shorts + related_video_id")
+    parser.add_argument("--batch-ewv2-b15", action="store_true", help="Upload 8 Batch 15 Censor-v2 Week 4 Kei zoomed Shorts + OP16 related_video_id")
     parser.add_argument("--auto-link", action="store_true", help="Auto-link uploaded Shorts with related_video_id/title via Playwright Studio profile")
     parser.add_argument("--delete-video-id", type=str, default=None, help="Delete an existing YouTube video ID")
     parser.add_argument("--thumbnail", type=str, default=None, help="Optional JPEG/PNG thumbnail path (with --file or --video-id)")
@@ -2151,7 +2220,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_op11 or args.batch_op12 or args.batch_op13 or args.batch_op14 or args.batch_op15 or args.batch_op16 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10 or args.batch_ewv2_b11 or args.batch_ewv2_b12 or args.batch_ewv2_b13 or args.batch_ewv2_b14:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_op11 or args.batch_op12 or args.batch_op13 or args.batch_op14 or args.batch_op15 or args.batch_op16 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10 or args.batch_ewv2_b11 or args.batch_ewv2_b12 or args.batch_ewv2_b13 or args.batch_ewv2_b14 or args.batch_ewv2_b15:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -2189,7 +2258,8 @@ def main():
             else EWV2_BATCH_11 if args.batch_ewv2_b11
             else EWV2_BATCH_12 if args.batch_ewv2_b12
             else EWV2_BATCH_13 if args.batch_ewv2_b13
-            else EWV2_BATCH_14
+            else EWV2_BATCH_14 if args.batch_ewv2_b14
+            else EWV2_BATCH_15
         )
         for item in batch:
             res = upload_video(
