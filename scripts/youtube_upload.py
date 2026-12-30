@@ -1776,6 +1776,62 @@ OUTPLAYED_BATCH_15 = [
 ]
 
 
+OUTPLAYED_BATCH_16 = [
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m34_hush_haven_14k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m34_haven_14k_w4.jpg",
+        "title": "57% HS & 4K on Haven (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 14/15/4 Hush game on Haven (2026-12-27, 57% HS, 1 clutch, 4K highlight) "
+            "featuring Week 4 Snowfield Techwear Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #haven #57% hs #4k #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "haven", "57% hs", "4k", "full match recap", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m02b_hush_lotus_17k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m02b_lotus_17k_w4.jpg",
+        "title": "3K & 17 Kills on Lotus (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 17/14/7 Hush game on Lotus (2026-12-23, 47% HS, 3K + two 2Ks) "
+            "featuring Week 4 Arcade Rebel Hoodie Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #lotus #3k #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "lotus", "3k", "full match recap", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m06_hush_lotus_17k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m06_lotus_17k_w4.jpg",
+        "title": "17/15 on Lotus (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 17/15/9 Hush game on Lotus (2026-12-24, 47% HS, three 2Ks) "
+            "featuring Week 4 Cozy Kyoto Knit Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #lotus #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "lotus", "full match recap", "valorant highlights", "radicalzmad"],
+        "is_short": False,
+    },
+    {
+        "file": OUTPUT_SHORTS_DIR / "op_m52_hush_haven_16k_16x9.mp4",
+        "thumbnail": PROJECT_DIR / "thumbnails" / "finals" / "local_m52_haven_16k_w4.jpg",
+        "title": "3K & Multi-Kills on Haven (Hush Full Match) — Win or Lose? | Valorant",
+        "description": (
+            "Full-match recap of a 16/17/4 Hush game on Haven (2026-12-25, 38% HS, 3K + three 2Ks) "
+            "featuring Week 4 Vintage Vinyl Bomber Kei, animated Like/Share/Subscribe outro, + dual EN/HI censor pass. "
+            "Watch till the end to see Win or Lose!\n\n"
+            "#valorant #hush #haven #3k #valorantclips #radicalzmad"
+        ),
+        "tags": ["valorant", "hush", "haven", "3k", "full match recap", "radicalzmad"],
+        "is_short": False,
+    },
+]
+
+
 EWV2_BATCH_14 = [
     {
         "file": OUTPUT_SHORTS_DIR / "ewv2_b14_m67_c07_9x16.mp4",
@@ -2016,6 +2072,7 @@ def main():
     parser.add_argument("--batch-op13", action="store_true", help="Upload OP13 (M57 Summit 65%% HS, M00 Summit 23K, M01 Bind 23K) w/ Week 3 Kei + Like/Share/Sub outro")
     parser.add_argument("--batch-op14", action="store_true", help="Upload OP14 (M66 Chamber Corrode 30K, M65 Hush Lotus 25K, M51 Skye Haven 17K) w/ Week 3 Kei")
     parser.add_argument("--batch-op15", action="store_true", help="Upload OP15 (M67 Sunset 56%% HS, M10 Lotus 60%% HS, M42 Lotus 14/9) debuting Week 4 Kei")
+    parser.add_argument("--batch-op16", action="store_true", help="Upload OP16 (M34 Haven 57%% HS 4K, M02 Lotus 17K 3K, M06 Lotus 17/15, M52 Haven 16K 3K) w/ all 4 Week 4 Kei outfits")
     parser.add_argument("--batch-ewv2-b9", action="store_true", help="Upload 8 Dec 28 Batch 9 Shorts (M49 Bind + M50 Summit, Week 3 Kei outro)")
     parser.add_argument("--batch-ewv2-b10", action="store_true", help="Upload 8 Batch 10 zoomed Shorts (M07/M05/M13, Week 3 Kei outro)")
     parser.add_argument("--batch-ewv2-b11", action="store_true", help="Upload 8 Batch 11 zoomed Shorts (M60/M40/M41, Week 3 Kei outro + new music)")
@@ -2094,7 +2151,7 @@ def main():
 
     effective_privacy = args.privacy or "public"
     results = []
-    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_op11 or args.batch_op12 or args.batch_op13 or args.batch_op14 or args.batch_op15 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10 or args.batch_ewv2_b11 or args.batch_ewv2_b12 or args.batch_ewv2_b13 or args.batch_ewv2_b14:
+    if args.batch_nov or args.batch_ace1 or args.batch_ace2 or args.batch_ace3 or args.batch_4 or args.batch_5 or args.batch_6 or args.batch_op1 or args.batch_op2 or args.batch_op3 or args.batch_op4 or args.batch_op5 or args.batch_op6 or args.batch_op7 or args.batch_op8 or args.batch_op9 or args.batch_op10 or args.batch_op11 or args.batch_op12 or args.batch_op13 or args.batch_op14 or args.batch_op15 or args.batch_op16 or args.batch_ewv2 or args.batch_ewv2_b2 or args.batch_ewv2_b3 or args.batch_ewv2_b4 or args.batch_ewv2_b5 or args.batch_ewv2_b6 or args.batch_ewv2_b7 or args.batch_ewv2_b8 or args.batch_ewv2_b9 or args.batch_ewv2_b10 or args.batch_ewv2_b11 or args.batch_ewv2_b12 or args.batch_ewv2_b13 or args.batch_ewv2_b14:
         batch = (
             NOV_BATCH if args.batch_nov
             else ACE_BATCH_1 if args.batch_ace1
@@ -2118,6 +2175,7 @@ def main():
             else OUTPLAYED_BATCH_13 if args.batch_op13
             else OUTPLAYED_BATCH_14 if args.batch_op14
             else OUTPLAYED_BATCH_15 if args.batch_op15
+            else OUTPLAYED_BATCH_16 if args.batch_op16
             else EWV2_M03_BATCH if args.batch_ewv2
             else EWV2_BATCH_2 if args.batch_ewv2_b2
             else EWV2_BATCH_3 if args.batch_ewv2_b3

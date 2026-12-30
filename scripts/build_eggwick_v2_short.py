@@ -60,7 +60,7 @@ def main():
     parser.add_argument("--tag", default="m03_c00")
     parser.add_argument("--badge", default="3K IN 4s... THEN THIS HAPPENED")
     parser.add_argument("--bgm", default="music/Full_Throttle_Logic.mp3")
-    parser.add_argument("--model", default="small")
+    parser.add_argument("--model", default="auto")
     parser.add_argument("--language", default="en")
     parser.add_argument("--render", action="store_true")
     parser.add_argument("--cleanup", action="store_true")
@@ -114,31 +114,35 @@ def main():
     )
     actual_dur = float(r_dur.stdout.strip())
 
-    # Run auto_censor_whisper.py on isolated Track 2 (Mic)
+    # 1) Censor isolated Track 2 (Radi's Mic -> hard mute + rotated SFX)
     censor_dir = CLIPS_DIR / f"ewv2_{args.tag}_censor"
     subprocess.run([
         sys.executable, str(PROJ / "scripts" / "auto_censor_whisper.py"),
-        str(out_mp4), "--track", "2", "--hinglish",
-        "--model", args.model,
+        str(out_mp4), "--track", "2", "--hinglish", "--print-transcript",
+        "--model", args.model, "--device", "auto",
         "--out-dir", str(censor_dir),
     ], check=True)
 
-    # Mix clean Track 1 (Game, 0.90) + surgically censored Track 2 (Mic, 1.15)
-    game_wav = censor_dir / "game_48k.wav"
+    # 2) Censor Track 1 (Game + in-game Valorant teammate VOIP -> soft -45 dB duck + rotated SFX)
+    voip_dir = CLIPS_DIR / f"ewv2_{args.tag}_voip_censor"
     subprocess.run([
-        "ffmpeg", "-y", "-v", "quiet", "-i", str(out_mp4),
-        "-map", "0:a:1", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", str(game_wav),
+        sys.executable, str(PROJ / "scripts" / "auto_censor_whisper.py"),
+        str(out_mp4), "--track", "1", "--mixed", "--hinglish", "--print-transcript",
+        "--model", args.model, "--device", "auto", "--seed", "99",
+        "--out-dir", str(voip_dir),
     ], check=True)
-    sr_g, game_arr = load_stereo_f32(game_wav)
+
+    # Mix censored Track 1 (Game+VOIP, 0.88) + surgically censored Track 2 (Mic, 1.15)
+    sr_g, game_arr = load_stereo_f32(voip_dir / "censored_track.wav")
     sr_m, mic_arr = load_stereo_f32(censor_dir / "censored_track.wav")
     n = min(len(game_arr), len(mic_arr))
     mix_arr = game_arr[:n] * 0.88 + mic_arr[:n] * 1.15
     mix_wav = CLIPS_DIR / f"ewv2_{args.tag}_mix.wav"
     write_stereo_wav(mix_wav, sr_g, mix_arr)
-    game_wav.unlink(missing_ok=True)
 
     words = json.loads((censor_dir / "captions.json").read_text(encoding="utf-8"))
     censors = json.loads((censor_dir / "censors.json").read_text(encoding="utf-8"))
+    voip_censors = json.loads((voip_dir / "censors.json").read_text(encoding="utf-8"))
 
     events = []
     death_freeze = None
@@ -185,7 +189,7 @@ def main():
     }
     props_p = CLIPS_DIR / f"ewv2_{args.tag}_props.json"
     props_p.write_text(json.dumps(props, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[PROPS] {props_p} | dur={actual_dur:.2f}s | words={len(words)} | censors={len(censors)} | deathFreeze={death_freeze}", flush=True)
+    print(f"[PROPS] {props_p} | dur={actual_dur:.2f}s | words={len(words)} | mic_censors={len(censors)} | voip_censors={len(voip_censors)} | deathFreeze={death_freeze}", flush=True)
 
     if args.render:
         t0 = time.time()

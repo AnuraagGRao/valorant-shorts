@@ -45,8 +45,8 @@ def process_mp4(mp4: Path, model: str, seed: int, dry_run: bool = False) -> dict
 
     cmd = [
         sys.executable, str(PROJ / "scripts" / "auto_censor_whisper.py"),
-        str(mp4), "--track", "0", "--mixed", "--hinglish", "--no-vad",
-        "--model", model, "--seed", str(seed), "--out-dir", str(cdir),
+        str(mp4), "--track", "0", "--mixed", "--hinglish", "--no-vad", "--print-transcript",
+        "--model", model, "--device", "auto", "--seed", str(seed), "--out-dir", str(cdir),
     ]
     subprocess.run(cmd, check=True)
 
@@ -114,7 +114,7 @@ def process_mp4(mp4: Path, model: str, seed: int, dry_run: bool = False) -> dict
 def main():
     parser = argparse.ArgumentParser(description="Lossless remux censor pass for finished MP4s")
     parser.add_argument("files", nargs="+", help="MP4 paths to censor & remux")
-    parser.add_argument("--model", default="small")
+    parser.add_argument("--model", default="auto")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--report", default=None, help="Optional JSON summary output path")

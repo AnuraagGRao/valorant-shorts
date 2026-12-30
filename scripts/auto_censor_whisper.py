@@ -10,12 +10,35 @@ Rotates Radi's 4 locked soft-mute WAVs (never repeats back-to-back):
 
 import argparse
 import json
+import os
 import random
 import re
 import subprocess
+import sys
 import wave
 from pathlib import Path
 import numpy as np
+
+
+def _register_nvidia_cuda_dlls() -> None:
+    """Register pip-installed nvidia-cublas-cu12 / nvidia-cudnn-cu12 DLL dirs on Windows."""
+    if os.name != "nt":
+        return
+    site_pkgs = Path(sys.prefix) / "Lib" / "site-packages" / "nvidia"
+    if not site_pkgs.exists():
+        return
+    for bin_dir in site_pkgs.glob("*/bin"):
+        if bin_dir.is_dir():
+            s = str(bin_dir)
+            if s not in os.environ.get("PATH", ""):
+                os.environ["PATH"] = s + os.pathsep + os.environ.get("PATH", "")
+            try:
+                os.add_dll_directory(s)
+            except (AttributeError, OSError):
+                pass
+
+
+_register_nvidia_cuda_dlls()
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 SFX_DIR = PROJECT_DIR / "public" / "ew_sfx"
@@ -30,18 +53,28 @@ def normalize_word(w: str) -> str:
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
 
-def is_profane_token(raw_txt: str, blocklist: set[str], hi_subs: tuple[str, ...] = ()) -> bool:
+def is_profane_token(
+    raw_txt: str,
+    blocklist: set[str],
+    hi_subs: tuple[str, ...] = (),
+    ur_subs: tuple[str, ...] = (),
+    regexes: tuple[re.Pattern, ...] = (),
+) -> bool:
     stripped = raw_txt.strip()
     norm = normalize_word(stripped)
     if norm and norm in blocklist:
         return True
-    # Check Devanagari/non-ASCII exact matches & Hindi stem substrings
-    low = stripped.lower().strip("।,!?.\"'()-")
+    if norm and regexes and any(rx.match(norm) for rx in regexes):
+        return True
+    # Check Devanagari/Urdu/non-ASCII exact matches & stem substrings
+    low = stripped.lower().strip("।,!?.\"'()-؟،؛")
     if low in blocklist:
         return True
     if hi_subs and any(sub in low for sub in hi_subs):
         return True
-    # Whisper (especially 'small') sometimes emits pre-masked profanity like "f**k!" or "s**t"
+    if ur_subs and any(sub in low for sub in ur_subs):
+        return True
+    # Whisper sometimes emits pre-masked profanity like "f**k!" or "s**t"
     core = re.sub(r"^[^a-z0-9*]+|[^a-z0-9*]+$", "", stripped.lower())
     if "*" in core and re.search(r"[a-z0-9]", core):
         pattern = re.escape(core).replace(r"\*", "[a-z0-9]+")
@@ -260,17 +293,19 @@ def main():
     parser.add_argument("input", type=str, help="Input MP4 or WAV file")
     parser.add_argument("--track", type=int, default=2, help="Audio track index (Outplayed: 2=Mic, 1=Game, 0=Desktop)")
     parser.add_argument("--mixed", action="store_true", help="Treat track as mixed audio (ducks instead of hard mute)")
-    parser.add_argument("--model", type=str, default=None, help="Whisper model size (tiny/base/small/medium)")
-    parser.add_argument("--device", type=str, default="cpu", help="cpu (default, safe) or cuda")
+    parser.add_argument("--model", type=str, default="auto", help="Whisper model size or 'auto' (large-v3-turbo on CUDA, small on CPU)")
+    parser.add_argument("--device", type=str, default="auto", help="auto (CUDA if working, else CPU), cuda, or cpu")
     parser.add_argument("--language", type=str, default=None, help="Optional language code (e.g. en, hi)")
     parser.add_argument("--hinglish", action="store_true", help="Run dual EN+HI pass with vad_filter=False for Hinglish streams")
     parser.add_argument("--no-vad", action="store_true", help="Disable Silero VAD so loud gunshots never hide swears")
     parser.add_argument("--out-dir", type=str, default=None, help="Output directory for JSON/WAV artifacts")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--skip-render-audio", action="store_true")
+    parser.add_argument("--print-transcript", action="store_true", help="Print full raw EN/HI transcripts for audit")
     args = parser.parse_args()
 
     from faster_whisper import WhisperModel
+    import ctranslate2
 
     cfg = load_config()
     media = Path(args.input).resolve()
@@ -288,46 +323,87 @@ def main():
         if not args.skip_render_audio:
             extract_track_wav(media, args.track, full_wav, sr=48000, channels=2)
 
-    model_name = args.model or cfg.get("default_whisper_model", "base")
-    use_vad = False if (args.hinglish or args.no_vad) else False  # Default OFF: Silero VAD eats swears under gunshots!
-    print(f"[Whisper] Loading '{model_name}' (word timestamps ON, vad={use_vad}, hinglish={args.hinglish})...", flush=True)
+    # Smart CUDA detection with graceful CPU fallback
+    cuda_ok = False
+    if args.device in ("auto", "cuda"):
+        try:
+            cuda_types = ctranslate2.get_supported_compute_types("cuda")
+            cuda_ok = bool(cuda_types)
+        except Exception:
+            cuda_ok = False
+
+    req_model = args.model or "auto"
+    if req_model == "auto":
+        model_name = cfg.get("default_whisper_model", "large-v3-turbo") if cuda_ok else cfg.get("fallback_cpu_model", "small")
+    else:
+        model_name = req_model
+
+    device_used = "cuda" if cuda_ok and args.device != "cpu" else "cpu"
+    compute_type = "float16" if device_used == "cuda" else "int8"
+
+    use_vad = False  # Default OFF: Silero VAD eats swears under gunshots & overlapping VOIP!
     # Feed float32 PCM directly to bypass PyAV 19's removed metadata_errors kwarg
     audio_16k = load_wav_mono_f32(whisper_wav, target_sr=16000)
-    model = WhisperModel(model_name, device=args.device, compute_type="int8")
+
+    def _load_model(m_name: str, dev: str, ctype: str):
+        print(f"[Whisper] Loading '{m_name}' on {dev} ({ctype}, vad={use_vad}, hinglish={args.hinglish})...", flush=True)
+        return WhisperModel(m_name, device=dev, compute_type=ctype)
+
+    try:
+        model = _load_model(model_name, device_used, compute_type)
+    except Exception as e:
+        if device_used == "cuda":
+            print(f"[Whisper_WARN] CUDA init failed ({e}); falling back to CPU small (int8).", flush=True)
+            device_used = "cpu"
+            compute_type = "int8"
+            model_name = cfg.get("fallback_cpu_model", "small")
+            model = _load_model(model_name, device_used, compute_type)
+        else:
+            raise
 
     blocklist = {normalize_word(w) for w in cfg.get("blocklist_words", []) if normalize_word(w)}
     blocklist |= {w.strip().lower() for w in cfg.get("blocklist_words", []) if w.strip()}
     hi_subs = tuple(cfg.get("blocklist_substrings_hi", []))
+    ur_subs = tuple(cfg.get("blocklist_substrings_ur", []))
+    rx_list = tuple(re.compile(p) for p in cfg.get("blocklist_regexes", []))
     phrase_set = {
-        tuple(normalize_word(tok) for tok in ph)
+        tuple((normalize_word(tok) or tok.strip().lower()) for tok in ph)
         for ph in cfg.get("blocklist_phrases", [])
         if len(ph) >= 2
     }
-    pad_before = float(cfg.get("pad_before_sec", 0.08))
-    pad_after = float(cfg.get("pad_after_sec", 0.12))
+    max_phrase_len = max((len(p) for p in phrase_set), default=2)
+    pad_before = float(cfg.get("pad_before_sec", 0.14))
+    pad_after = float(cfg.get("pad_after_sec", 0.22))
+    prompt_en = cfg.get("initial_prompt_en")
+    prompt_hi = cfg.get("initial_prompt_hi")
     pool = list(cfg["sfx_pool"])
     rng = random.Random(args.seed)
 
-    def scan_pass(lang: str | None) -> tuple[list[dict], list[dict], str]:
+    def scan_pass(lang: str | None) -> tuple[list[dict], list[dict], str, str]:
+        iprompt = prompt_hi if lang == "hi" else prompt_en
         segs, inf = model.transcribe(
             audio_16k,
             word_timestamps=True,
             vad_filter=use_vad,
-            no_speech_threshold=0.65,
+            condition_on_previous_text=False,
+            no_speech_threshold=0.35,
+            log_prob_threshold=-1.5,
+            beam_size=5,
+            initial_prompt=iprompt,
             language=lang,
         )
         raw_words = [w for seg in segs for w in (seg.words or [])]
+        raw_text = " ".join(w.word.strip() for w in raw_words if w.word.strip())
         caps: list[dict] = []
         wins: list[dict] = []
         i = 0
         while i < len(raw_words):
             matched_len = 0
-            for plen in (2,):
-                if i + plen <= len(raw_words):
-                    tup = tuple(normalize_word(raw_words[i + j].word.strip()) for j in range(plen))
-                    if tup in phrase_set:
-                        matched_len = plen
-                        break
+            for plen in range(min(max_phrase_len, len(raw_words) - i), 1, -1):
+                tup = tuple((normalize_word(raw_words[i + j].word.strip()) or raw_words[i + j].word.strip().lower().strip("।,!?.\"'()-؟،؛")) for j in range(plen))
+                if tup in phrase_set:
+                    matched_len = plen
+                    break
             if matched_len:
                 span = raw_words[i : i + matched_len]
                 wins.append({
@@ -346,7 +422,7 @@ def main():
                 continue
             w = raw_words[i]
             raw_txt = w.word.strip()
-            is_bad = is_profane_token(raw_txt, blocklist, hi_subs)
+            is_bad = is_profane_token(raw_txt, blocklist, hi_subs, ur_subs, rx_list)
             if is_bad:
                 wins.append({
                     "word": raw_txt,
@@ -360,11 +436,14 @@ def main():
                 "censored": is_bad,
             })
             i += 1
-        return caps, wins, inf.language
+        return caps, wins, inf.language, raw_text
 
+    transcripts: dict[str, str] = {}
     if args.hinglish:
-        captions, wins_en, lang_out = scan_pass("en")
-        _, wins_hi, _ = scan_pass("hi")
+        captions, wins_en, lang_out, txt_en = scan_pass("en")
+        _, wins_hi, _, txt_hi = scan_pass("hi")
+        transcripts["en"] = txt_en
+        transcripts["hi"] = txt_hi
         raw_censors = merge_censor_windows(wins_en + wins_hi)
         # Also mark EN caption words that fall inside a HI-detected censor window
         for cap in captions:
@@ -374,7 +453,8 @@ def main():
                 cap["censored"] = True
         lang_label = f"en+hi ({lang_out})"
     else:
-        captions, wins_one, lang_label = scan_pass(args.language)
+        captions, wins_one, lang_label, txt_one = scan_pass(args.language)
+        transcripts[args.language or "auto"] = txt_one
         raw_censors = merge_censor_windows(wins_one)
 
     prev_sfx = None
@@ -389,8 +469,17 @@ def main():
 
     (out_dir / "captions.json").write_text(json.dumps(captions, indent=2, ensure_ascii=False), encoding="utf-8")
     (out_dir / "censors.json").write_text(json.dumps(censors, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "transcripts.json").write_text(
+        json.dumps({"model": model_name, "device": device_used, "track": args.track, "transcripts": transcripts}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    if args.print_transcript or censors:
+        for lk, lv in transcripts.items():
+            if lv:
+                preview = lv if args.print_transcript or len(lv) <= 280 else lv[:280] + "..."
+                print(f"  [TRANSCRIPT_{lk.upper()}] {preview}", flush=True)
     hall_note = f" | HallucDropped={hall_dropped}" if hall_dropped else ""
-    print(f"[OK] Lang={lang_label} | Words={len(captions)} | Censors={len(censors)}{hall_note} -> {out_dir}", flush=True)
+    print(f"[OK] Model={model_name}/{device_used} | Track={args.track} | Lang={lang_label} | Words={len(captions)} | Censors={len(censors)}{hall_note} -> {out_dir}", flush=True)
 
     if not args.skip_render_audio:
         duck_db = float(cfg.get("mixed_audio_duck_db", -45)) if args.mixed else -90.0

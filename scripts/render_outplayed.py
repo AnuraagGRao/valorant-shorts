@@ -351,6 +351,39 @@ MATCH_OVERRIDES = {
         "keiVibe": "chill_zen",
         "keiOutfitPack": "w4",
     },
+    # OP16 (Cherry-picked top remaining comp matches — all 4 Week 4 Kei outfits!)
+    "M34_HAVEN14": {
+        "hookTitle": "57% HS & 4K ON HAVEN — WIN OR LOSE?",
+        "bgmFile": "music/Turbo_Arcade_Runner.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m34_hush_haven_14k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w4",
+    },
+    "M02_LOTUS17": {
+        "hookTitle": "3K & 17 KILLS ON LOTUS — WIN OR LOSE?",
+        "bgmFile": "music/Asfalto_Queima.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m02b_hush_lotus_17k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+        "keiOutfitPack": "w4",
+    },
+    "M06_LOTUS17W": {
+        "hookTitle": "17/15 ON LOTUS (3×2K) — WIN OR LOSE?",
+        "bgmFile": "music/Before_the_First_Move.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m06_hush_lotus_17k_16x9.mp4",
+        "keiVibe": "chill_zen",
+        "keiOutfitPack": "w4",
+    },
+    "M52_HAVEN16": {
+        "hookTitle": "3K & 3×2K ON HAVEN — WIN OR LOSE?",
+        "bgmFile": "music/Hardline_Extraction.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m52_hush_haven_16k_16x9.mp4",
+        "keiVibe": "throwback_vault",
+        "keiOutfitPack": "w4",
+    },
 }
 
 
