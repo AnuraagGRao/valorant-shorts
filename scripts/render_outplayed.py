@@ -301,6 +301,31 @@ MATCH_OVERRIDES = {
         "keiVibe": "throwback_vault",
         "keiOutfitPack": "w3",
     },
+    # OP14 (Chamber + Hush + Skye Trio)
+    "M66_CORRODE30": {
+        "hookTitle": "30 KILLS CHAMBER ON CORRODE — WIN OR LOSE?",
+        "bgmFile": "music/Severed_Power_Lines.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m66_chamber_corrode_30k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w3",
+    },
+    "M65_LOTUS25": {
+        "hookTitle": "25 KILLS ON LOTUS — WIN OR LOSE?",
+        "bgmFile": "music/Turbo_Arcade_Runner.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m65_hush_lotus_25k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+        "keiOutfitPack": "w3",
+    },
+    "M51_SKYE17": {
+        "hookTitle": "SKYE CLUTCH & 12 ASSISTS — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Of_A_Cloud.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m51_skye_haven_17k_16x9.mp4",
+        "keiVibe": "chill_zen",
+        "keiOutfitPack": "w3",
+    },
 }
 
 
