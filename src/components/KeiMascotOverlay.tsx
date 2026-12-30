@@ -9,7 +9,7 @@ import {
 } from "remotion";
 
 export type KeiVibe = "hype_ace" | "chill_zen" | "throwback_vault" | "tilt_chaos";
-export type KeiOutfitPack = "w1" | "w2" | "w3";
+export type KeiOutfitPack = "w1" | "w2" | "w3" | "w4";
 
 export interface KeiMascotOverlayProps {
   /** Base outfit/vibe shown during idle moments. */

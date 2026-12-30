@@ -172,17 +172,29 @@ BATCH_13 = [
 ]
 
 
+BATCH_14 = [
+    ("M67", 7,  "b14_m67_c07", "3K ON SUNSET... THEN KARMA",     "music/The_Sudden_Trip_Downstairs.mp3"),
+    ("M67", 4,  "b14_m67_c04", "56% HS SUNSET: CLEAN 2K",       "music/Velocity_Of_A_Cloud.mp3"),
+    ("M67", 9,  "b14_m67_c09", "HUSH 2K HOLD ON SUNSET",        "music/Top_Row_Velocity.mp3"),
+    ("M10", 10, "b14_m10_c10", "60% HS LOTUS: 2.0s DOUBLE",     "music/Severed_Power_Lines.mp3"),
+    ("M42", 12, "b14_m42_c12", "1.6s DOUBLE... THEN KARMA",     "music/Controller_Disconnected.mp3"),
+    ("M42", 15, "b14_m42_c15", "FAST 2K ON LOTUS",              "music/White_Hot_Velocity.mp3"),
+    ("M42", 0,  "b14_m42_c00", "CLEAN 2K HOLD ON LOTUS",        "music/Hardline_Extraction.mp3"),
+    ("M42", 10, "b14_m42_c10", "HUSH 2K ON LOTUS",              "music/After_the_Power_Dies.mp3"),
+]
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"], default="1")
-    parser.add_argument("--outfit-pack", choices=["w1", "w2", "w3"], default=None, help="Override Kei wardrobe pack for all clips in batch")
+    parser.add_argument("--batch", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"], default="1")
+    parser.add_argument("--outfit-pack", choices=["w1", "w2", "w3", "w4"], default=None, help="Override Kei wardrobe pack for all clips in batch")
     parser.add_argument("--framing", choices=["classic", "zoom", "fullscreen"], default=None, help="Shorts gameplay framing mode")
     parser.add_argument("--skip-existing-prep", action="store_true", help="Reuse clips whose .mp4, _mix.wav, and _props.json already exist")
     parser.add_argument("--skip-existing-render", action="store_true", help="Skip Remotion render if output MP4 already exists (>2MB)")
     parser.add_argument("--concurrency", type=int, default=6, help="Remotion render concurrency (default: 6)")
     args = parser.parse_args()
-    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8, "9": BATCH_9, "10": BATCH_10, "11": BATCH_11, "12": BATCH_12, "13": BATCH_13}
+    batches = {"1": BATCH_M03, "2": BATCH_2, "3": BATCH_3, "4": BATCH_4, "5": BATCH_5, "6": BATCH_6, "7": BATCH_7, "8": BATCH_8, "9": BATCH_9, "10": BATCH_10, "11": BATCH_11, "12": BATCH_12, "13": BATCH_13, "14": BATCH_14}
     jobs = batches[args.batch]
 
     t_all = time.time()

@@ -326,6 +326,31 @@ MATCH_OVERRIDES = {
         "keiVibe": "chill_zen",
         "keiOutfitPack": "w3",
     },
+    # OP15 (Week 4 Kei Debut!)
+    "M67_SUNSET16": {
+        "hookTitle": "56% HS ON SUNSET — WIN OR LOSE?",
+        "bgmFile": "music/Velocity_Of_A_Cloud.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m67_hush_sunset_16k_16x9.mp4",
+        "keiVibe": "hype_ace",
+        "keiOutfitPack": "w4",
+    },
+    "M10_LOTUS20": {
+        "hookTitle": "60% HS & 20 KILLS ON LOTUS — WIN OR LOSE?",
+        "bgmFile": "music/Severed_Power_Lines.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m10b_hush_lotus_20k_16x9.mp4",
+        "keiVibe": "tilt_chaos",
+        "keiOutfitPack": "w4",
+    },
+    "M42_LOTUS14": {
+        "hookTitle": "14/9 CLEAN LOTUS — WIN OR LOSE?",
+        "bgmFile": "music/Top_Row_Velocity.mp3",
+        "bgmVolume": 0.08,
+        "outName": "op_m42_hush_lotus_14k_16x9.mp4",
+        "keiVibe": "chill_zen",
+        "keiOutfitPack": "w4",
+    },
 }
 
 
